@@ -5,31 +5,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>NANO8 | 16-Bit RISC Architecture & Processor Design</title>
+<title>NANO8 — 16-Bit Micro-RISC Instruction Set Architecture</title>
 
-<meta name="description" content="Explore NANO8, an experimental 16-bit micro-RISC instruction set architecture featuring eight instructions, 64 registers, banked memory and bidirectional I/O. Discover CPU design, FPGA development, microcontrollers, embedded systems and computer architecture.">
+<meta name="description" content="Explore NANO8, a 16-bit micro-RISC instruction set architecture featuring 8 primary instructions, 64 general-purpose registers, 16 memory banks, 4,096 memory locations and 32 bidirectional I/O ports. Learn about CPU design, processor architecture, FPGA development and low-level computing.">
 
-<meta name="keywords" content="NANO8, 16-bit RISC architecture, micro-RISC, instruction set architecture, ISA, CPU design, processor architecture, custom CPU, FPGA development, microcontrollers, embedded systems, computer architecture, digital logic, CPU emulator, assembly programming, processor design">
+<meta name="keywords" content="NANO8, NANO8 architecture, 16-bit micro-RISC, 16-bit RISC architecture, instruction set architecture, ISA, CPU architecture, processor design, custom CPU development, 8 instruction processor, 64 registers, banked memory, FPGA processor, FPGA development, digital logic design, computer architecture, embedded systems, microcontroller architecture, assembly language, CPU emulator, low-level programming">
 
-<meta name="author" content="NANO8 Project">
+<meta name="author" content="NANO8">
+<meta name="application-name" content="NANO8">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#0b0f17">
 
+<link rel="canonical" href="https://trombzo.github.io/NANO8/">
+
 <meta property="og:type" content="website">
-<meta property="og:title" content="NANO8 | A Minimalist 16-Bit RISC Architecture">
-<meta property="og:description" content="Eight instructions. Sixteen bits. One minimalist architecture. Explore NANO8 and the fundamentals of processor design.">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="NANO8 — 16-Bit Micro-RISC Instruction Set Architecture">
+<meta property="og:description" content="Discover NANO8, a 16-bit micro-RISC ISA with 8 primary instructions, 64 general-purpose registers, banked memory and 32 bidirectional I/O ports. Explore processor architecture, CPU design and low-level computing.">
 <meta property="og:site_name" content="NANO8">
+<meta property="og:url" content="https://trombzo.github.io/NANO8/">
 
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="NANO8 | 16-Bit Micro-RISC Architecture">
-<meta name="twitter:description" content="Explore a minimalist processor architecture for CPU development, FPGA experimentation and computer engineering.">
+<meta name="twitter:title" content="NANO8 — 16-Bit Micro-RISC Architecture">
+<meta name="twitter:description" content="Explore NANO8, a 16-bit micro-RISC instruction set architecture with 8 primary instructions, 64 registers, 16 memory banks and 32 bidirectional I/O ports.">
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "NANO8",
-  "description": "An experimental 16-bit micro-RISC instruction set architecture for processor design, FPGA experimentation and computer architecture education.",
+  "alternateName": "NANO8 Architecture",
+  "url": "https://trombzo.github.io/NANO8/",
+  "description": "NANO8 is a 16-bit micro-RISC instruction set architecture featuring 8 primary instructions, 64 general-purpose registers, 16 memory banks, 4096 memory locations and 32 bidirectional I/O ports.",
   "inLanguage": "en"
 }
 </script>
@@ -1532,7 +1539,7 @@ footer {
 
     <div class="header-inner">
 
-        <a href="index.html" class="logo">
+        <a href="index.html" class="logo" aria-label="NANO8 homepage">
 
             <div class="logo-symbol">N8</div>
 
@@ -1547,7 +1554,7 @@ footer {
 
             <div class="header-status">
                 <span class="status-dot"></span>
-                EXPERIMENTAL ISA PROJECT
+                16-BIT ISA
             </div>
 
             <a href="pages/documentation.html" class="header-link">
@@ -1581,15 +1588,16 @@ footer {
         </h1>
 
         <p class="hero-description">
-            Introducing NANO8 — an experimental 16-bit micro-RISC
-            instruction set architecture designed to explore the
-            fundamentals of processor design, computer architecture,
-            and low-level computing.
+            NANO8 is a 16-bit micro-RISC instruction set architecture (ISA)
+            built around eight primary instructions. It defines a compact
+            processor architecture for exploring machine instructions,
+            register organization, memory access, input/output systems,
+            and the fundamentals of low-level computing.
 
-            Built around exactly eight primary instructions, NANO8
-            provides an experimental foundation for custom CPU
-            development, FPGA implementation, digital logic exploration,
-            and educational processor projects.
+            With 64 general-purpose registers, 16 memory banks, 4,096
+            memory locations, and 32 bidirectional I/O ports, NANO8
+            provides a structured foundation for studying processor design,
+            custom CPU development, digital logic, and FPGA implementation.
         </p>
 
         <div class="hero-buttons">
@@ -1611,7 +1619,7 @@ footer {
     </div>
 
 
-    <!-- INTERACTIVE ARCHITECTURE MOCKUP -->
+    <!-- INTERACTIVE CPU MOCKUP -->
 
     <div class="mockup">
 
@@ -1649,6 +1657,8 @@ footer {
 
 
             <button class="cpu-node active"
+                type="button"
+                aria-pressed="true"
                 data-title="Register Organization"
                 data-description="NANO8 provides 64 general-purpose registers, forming the register-based foundation of its processor architecture.">
 
@@ -1660,6 +1670,8 @@ footer {
 
 
             <button class="cpu-node"
+                type="button"
+                aria-pressed="false"
                 data-title="Memory Organization"
                 data-description="NANO8 uses banked memory with 16 banks and 4096 total memory locations.">
 
@@ -1677,6 +1689,8 @@ footer {
 
 
             <button class="cpu-node"
+                type="button"
+                aria-pressed="false"
                 data-title="Input / Output"
                 data-description="The architecture provides 32 bidirectional I/O ports for communication with peripheral interfaces.">
 
@@ -1688,11 +1702,13 @@ footer {
 
 
             <button class="cpu-node"
+                type="button"
+                aria-pressed="false"
                 data-title="Instruction Encoding"
                 data-description="NANO8 uses a fixed 16-bit instruction width and a 3-bit primary opcode field.">
 
                 <div class="node-icon">16</div>
-                <div class="node-title">INSTRUCTIONS</div>
+                <div class="node-title">ENCODING</div>
                 <div class="node-sub">16-Bit Encoding</div>
 
             </button>
@@ -1728,11 +1744,11 @@ footer {
 
 <!-- SPECIFICATIONS -->
 
-<section class="section reveal">
+<section class="section reveal" aria-labelledby="specifications-heading">
 
     <div class="section-label">AT A GLANCE</div>
 
-    <h2 class="section-heading">
+    <h2 class="section-heading" id="specifications-heading">
         The architecture in numbers.
     </h2>
 
@@ -1746,7 +1762,7 @@ footer {
         <article class="spec-card">
             <div class="spec-number">08</div>
             <div class="spec-title">Primary Instructions</div>
-            <div class="spec-detail">A deliberately compact instruction set.</div>
+            <div class="spec-detail">A compact eight-instruction set.</div>
         </article>
 
         <article class="spec-card">
@@ -1805,27 +1821,27 @@ footer {
         </p>
 
         <p>
-            NANO8 is an experimental 16-bit micro-RISC Instruction
-            Set Architecture (ISA). It defines how software
-            communicates with a processor through machine
+            NANO8 is a 16-bit micro-RISC Instruction Set Architecture
+            (ISA). An instruction set architecture defines the interface
+            between software and a processor. It describes the
             instructions, registers, memory operations, and
-            input/output mechanisms.
+            input/output mechanisms available to software.
         </p>
 
         <p>
-            Its design combines compact instruction encoding,
-            general-purpose registers, banked memory, and
-            bidirectional I/O. The goal is to provide an
-            architecture that can be studied, implemented,
-            simulated, and experimented with at a fundamental
-            hardware level.
+            The NANO8 architecture combines compact instruction encoding,
+            64 general-purpose registers, banked memory, and
+            bidirectional I/O. Its design provides a clear way to study
+            processor organization, machine instructions, memory access,
+            and the relationship between software and digital hardware.
         </p>
 
         <p>
-            Rather than attempting to compete with commercial
-            processor architectures, NANO8 serves as an exploration
-            of minimalist computer architecture and the relationship
-            between software instructions and digital hardware.
+            NANO8 is an architecture design, not a claim of an existing
+            manufactured processor. It provides a basis for studying
+            minimalist computer architecture and exploring how a
+            processor implementation could be designed around a
+            defined instruction set.
         </p>
 
     </div>
@@ -1841,13 +1857,13 @@ footer {
     <div class="section-label">EXPLORATION & APPLICATIONS</div>
 
     <h2 class="section-heading">
-        Where processor architecture meets experimentation.
+        Explore the foundations of processor architecture.
     </h2>
 
     <p class="section-description">
-        NANO8 provides a foundation for exploring concepts
-        used throughout computer engineering, digital systems,
-        and low-level software development.
+        NANO8 provides a compact architecture for studying concepts
+        used in computer engineering, digital systems, processor
+        development, and low-level software.
     </p>
 
 
@@ -1877,10 +1893,10 @@ footer {
             <h3>FPGA & Digital Logic</h3>
 
             <p>
-                Experiment with digital logic and hardware
-                description languages while exploring how
-                processor architectures can be implemented
-                using programmable logic devices such as FPGAs.
+                Study digital logic and hardware description languages
+                while exploring how processor architectures can be
+                implemented using programmable logic devices such as
+                field-programmable gate arrays (FPGAs).
             </p>
 
         </article>
@@ -1929,8 +1945,8 @@ footer {
             <p>
                 Understand the relationship between machine
                 instructions, digital logic, memory, registers,
-                and processor execution through an experimental
-                architecture designed for learning.
+                and processor execution through a compact
+                architecture designed to support learning.
             </p>
 
         </article>
@@ -2041,8 +2057,8 @@ footer {
             NANO8 explores how fundamental computing operations
             can be organized into a compact processor architecture.
             By focusing on a small instruction set and clearly
-            defined hardware concepts, it encourages experimentation,
-            understanding, and creative processor design.
+            defined hardware concepts, it encourages understanding
+            and creative exploration of processor design.
         </p>
 
     </div>
@@ -2068,11 +2084,12 @@ footer {
             <summary>What is NANO8?</summary>
 
             <p>
-                NANO8 is an experimental 16-bit micro-RISC
-                Instruction Set Architecture featuring exactly
-                eight primary instructions. It explores minimalist
-                processor design and fundamental computer
-                architecture concepts.
+                NANO8 is a 16-bit micro-RISC Instruction Set Architecture
+                featuring eight primary instructions, 64 general-purpose
+                registers, 16 memory banks, 4,096 memory locations,
+                and 32 bidirectional I/O ports. It provides a compact
+                architecture for exploring processor design and
+                computer architecture concepts.
             </p>
         </details>
 
@@ -2084,8 +2101,8 @@ footer {
                 No. NANO8 is an instruction set architecture,
                 not a physical microcontroller. It describes
                 how a processor operates at the architectural
-                level and can serve as a reference for processor
-                implementation and experimentation.
+                level and can serve as a reference for designing
+                a processor implementation.
             </p>
         </details>
 
@@ -2094,8 +2111,8 @@ footer {
             <summary>Can NANO8 be implemented on an FPGA?</summary>
 
             <p>
-                NANO8 is intended for FPGA experimentation
-                and custom processor development. A hardware
+                NANO8 can provide a basis for FPGA-based
+                custom processor development. A hardware
                 implementation requires designing the processor's
                 execution logic, memory interface, control logic,
                 and other necessary components.
@@ -2166,7 +2183,7 @@ footer {
             <div class="footer-logo">NANO8</div>
 
             <p class="footer-description">
-                A minimalist 16-bit micro-RISC architecture.
+                A 16-bit micro-RISC instruction set architecture.
             </p>
         </div>
 
@@ -2248,9 +2265,11 @@ nodes.forEach(node => {
 
         nodes.forEach(item => {
             item.classList.remove("active");
+            item.setAttribute("aria-pressed", "false");
         });
 
         node.classList.add("active");
+        node.setAttribute("aria-pressed", "true");
 
         infoTitle.textContent = node.dataset.title;
 
