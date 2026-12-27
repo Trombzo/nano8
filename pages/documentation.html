@@ -1,0 +1,3762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NANO8 Documentation | 16-Bit Micro-RISC Architecture</title>
+<meta name="description" content="Explore the NANO8 16-bit micro-RISC ISA, its eight instructions, opcode assignments, 64 registers, 16-bank memory, instruction encoding and 32 bidirectional I/O ports.">
+<meta name="keywords" content="NANO8, NANO8 documentation, NANO8 ISA, 16-bit micro-RISC, LDR, STR, MOV, ADD, INP, OUT, JZ, JAL, opcode, CPU architecture">
+<meta name="author" content="NANO8">
+<meta name="application-name" content="NANO8">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0b0f17">
+
+<link rel="canonical" href="https://trombzo.github.io/NANO8/pages/documentation.html">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="NANO8 Documentation">
+<meta property="og:description" content="Interactive technical reference for the NANO8 16-bit micro-RISC architecture.">
+<meta property="og:site_name" content="NANO8">
+<meta property="og:url" content="https://trombzo.github.io/NANO8/pages/documentation.html">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="NANO8 Documentation">
+<meta name="twitter:description" content="Explore the NANO8 architecture, instruction set and technical specifications.">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "NANO8 Documentation",
+  "description": "Technical documentation for the NANO8 16-bit micro-RISC instruction set architecture.",
+  "author": {
+    "@type": "Organization",
+    "name": "NANO8"
+  },
+  "mainEntityOfPage": "https://trombzo.github.io/NANO8/pages/documentation.html"
+}
+</script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #0b0f17;
+    --surface: #111925;
+    --surface2: #172233;
+    --surface3: #1c2a3e;
+    --border: #273448;
+    --text: #edf3fc;
+    --muted: #9aa9bc;
+    --blue: #79a5ff;
+    --cyan: #62d9e9;
+    --green: #65d6a0;
+    --orange: #e6bd7e;
+    --purple: #b49aff;
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 110px;
+    color-scheme: dark;
+    scrollbar-width: thin;
+    scrollbar-color: #527fc7 #0b0f17;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    color: inherit;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+::selection {
+    background: #416fc4;
+    color: white;
+}
+
+::-webkit-scrollbar {
+    width: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0b0f17;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #75a5ff, #42c7dc);
+    border: 2px solid #0b0f17;
+    border-radius: 20px;
+}
+
+/* BACKGROUND */
+
+.background {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.background::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(65,110,205,.15), transparent 65%),
+        radial-gradient(ellipse at 100% 55%, rgba(40,120,160,.055), transparent 55%);
+}
+
+.background::after {
+    content: "";
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    top: 350px;
+    left: -350px;
+    border-radius: 50%;
+    background: rgba(67,112,195,.055);
+    filter: blur(100px);
+}
+
+/* PROGRESS */
+
+.scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    z-index: 9999;
+    background: rgba(255,255,255,.035);
+}
+
+#scroll-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #648dff, #62d9e9);
+    box-shadow: 0 0 12px rgba(98,217,233,.45);
+}
+
+/* HEADER */
+
+header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,16,26,.86);
+    backdrop-filter: saturate(180%) blur(22px);
+    -webkit-backdrop-filter: saturate(180%) blur(22px);
+    border-bottom: 1px solid rgba(140,175,235,.13);
+}
+
+.header-inner {
+    max-width: 1450px;
+    margin: auto;
+    padding: 13px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-symbol {
+    width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #496ba8;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #294875, #14243e);
+    color: #a9c7ff;
+    font-size: 17px;
+    font-weight: 900;
+}
+
+.logo-text {
+    color: white;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    line-height: 1.2;
+}
+
+.logo-caption {
+    color: #8292a8;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+    margin-top: 3px;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-link {
+    color: #c1d0e5;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid #35445a;
+    border-radius: 30px;
+    padding: 8px 15px;
+    background: rgba(255,255,255,.025);
+    transition: .2s ease;
+}
+
+.header-link:hover {
+    color: white;
+    border-color: var(--blue);
+    background: rgba(105,155,240,.12);
+    transform: translateY(-2px);
+}
+
+.header-link.active {
+    color: #a9c5ff;
+    border-color: rgba(121,165,255,.4);
+    background: rgba(105,155,240,.1);
+}
+
+/* LAYOUT */
+
+.documentation-layout {
+    max-width: 1450px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+    padding: 35px 30px 100px;
+    gap: 45px;
+    transition: grid-template-columns .3s ease, gap .3s ease;
+}
+
+.documentation-content {
+    min-width: 0;
+    max-width: 950px;
+    width: 100%;
+    transition: max-width .3s ease;
+}
+
+.sidebar-hidden .documentation-content {
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    position: sticky;
+    top: 95px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    padding: 20px 14px 24px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: rgba(15,23,35,.88);
+    scrollbar-width: thin;
+    min-width: 0;
+}
+
+.sidebar-heading {
+    color: #7288a5;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 1.7px;
+    padding: 0 11px;
+    margin-bottom: 17px;
+}
+
+.sidebar-group {
+    margin-bottom: 21px;
+}
+
+.sidebar-group-title {
+    color: #8294ad;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.1px;
+    padding: 0 11px;
+    margin-bottom: 8px;
+}
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #9cabc0;
+    font-size: 12px;
+    font-weight: 550;
+    padding: 9px 11px;
+    border-radius: 7px;
+    border-left: 2px solid transparent;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: .2s ease;
+}
+
+.sidebar a:hover {
+    color: white;
+    background: rgba(105,155,240,.07);
+}
+
+.sidebar a.active {
+    color: #a9c5ff;
+    background: rgba(105,155,240,.11);
+    border-left-color: var(--blue);
+}
+
+.sidebar a span {
+    color: #667a97;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 18px;
+    text-align: center;
+}
+
+.sidebar-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 16px 10px;
+}
+
+/* SIDEBAR CONTROLS */
+
+.sidebar-toggle {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    margin: 0 0 18px auto;
+    color: #a9c5ff;
+    background: #17263a;
+    border: 1px solid #354b6b;
+    border-radius: 8px;
+    font-size: 21px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.sidebar-toggle:hover {
+    background: #263d5d;
+    border-color: var(--blue);
+}
+
+.sidebar-toggle:focus-visible,
+.sidebar-reopen:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+
+.sidebar-toggle span {
+    transition: transform .25s ease;
+}
+
+.sidebar-collapsed.documentation-layout {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 30px;
+}
+
+.sidebar-collapsed .sidebar {
+    padding: 14px 8px;
+}
+
+.sidebar-collapsed .sidebar-heading,
+.sidebar-collapsed .sidebar-group-title,
+.sidebar-collapsed .sidebar-divider {
+    display: none;
+}
+
+.sidebar-collapsed .sidebar-group {
+    margin-bottom: 12px;
+}
+
+.sidebar-collapsed .sidebar a {
+    justify-content: center;
+    padding: 11px 4px;
+    font-size: 0;
+    gap: 0;
+    border-left: 0;
+}
+
+.sidebar-collapsed .sidebar a span {
+    font-size: 11px;
+    min-width: auto;
+}
+
+.sidebar-collapsed .sidebar a.active {
+    border: 1px solid rgba(121,165,255,.25);
+}
+
+.sidebar-collapsed .sidebar-toggle {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.sidebar-collapsed .sidebar-toggle span {
+    transform: rotate(180deg);
+}
+
+.sidebar-hidden.documentation-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+}
+
+.sidebar-hidden .sidebar {
+    display: none;
+}
+
+.sidebar-reopen {
+    position: fixed;
+    left: 15px;
+    top: 105px;
+    z-index: 90;
+    width: 40px;
+    height: 40px;
+    display: none;
+    place-items: center;
+    color: #a9c5ff;
+    background: rgba(17,29,47,.96);
+    border: 1px solid #354b6b;
+    border-radius: 10px;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(0,0,0,.25);
+}
+
+.sidebar-hidden + .sidebar-reopen {
+    display: grid;
+}
+
+/* MOBILE NAV */
+
+.mobile-nav-toggle {
+    display: none;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 15px;
+    color: #c7d7ed;
+    background: rgba(15,23,35,.9);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.mobile-nav-panel {
+    display: block;
+}
+
+/* INTRO */
+
+.breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    color: #71839c;
+    font-size: 11px;
+    margin-bottom: 28px;
+}
+
+.breadcrumb a:hover {
+    color: var(--blue);
+}
+
+.breadcrumb span:last-child {
+    color: #b5c4d8;
+}
+
+.page-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #91b5ff;
+    background: rgba(58,100,170,.12);
+    border: 1px solid rgba(90,130,195,.25);
+    border-radius: 30px;
+    padding: 6px 12px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.page-label::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 10px rgba(98,219,160,.5);
+}
+
+.page-title {
+    color: white;
+    font-size: clamp(36px, 5vw, 55px);
+    line-height: 1.15;
+    letter-spacing: -2.5px;
+    font-weight: 850;
+    margin-top: 20px;
+}
+
+.page-title span {
+    background: linear-gradient(100deg, #86aaff, #62d9e9);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.page-description {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.95;
+    max-width: 750px;
+    margin-top: 19px;
+}
+
+.page-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    color: #71839c;
+    font-size: 11px;
+    margin-top: 22px;
+}
+
+.page-meta span::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    background: #648dff;
+    border-radius: 50%;
+    margin-right: 7px;
+}
+
+/* SEARCH */
+
+.search-panel {
+    margin-top: 34px;
+    position: relative;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    height: 52px;
+    background: rgba(17,27,42,.9);
+    border: 1px solid #34465f;
+    border-radius: 11px;
+}
+
+.search-box:focus-within {
+    border-color: #729bfa;
+    box-shadow: 0 0 0 3px rgba(105,155,240,.09);
+}
+
+.search-icon {
+    color: #8ba7d2;
+    font-size: 17px;
+}
+
+.search-box input {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    color: white;
+    font-size: 13px;
+}
+
+.search-box input::placeholder {
+    color: #71839c;
+}
+
+.search-shortcut {
+    flex-shrink: 0;
+    color: #8294ad;
+    font-size: 10px;
+    border: 1px solid #35445a;
+    border-radius: 5px;
+    padding: 3px 7px;
+}
+
+.search-results {
+    display: none;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    padding: 8px;
+    background: #131e2e;
+    border: 1px solid #354967;
+    border-radius: 11px;
+    box-shadow: 0 18px 45px rgba(0,0,0,.4);
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.search-results.show {
+    display: block;
+}
+
+.search-result {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    padding: 11px 12px;
+    color: #c9d7eb;
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.search-result:hover {
+    background: rgba(105,155,240,.12);
+    color: white;
+}
+
+.search-result small {
+    color: #8294ad;
+    font-size: 10px;
+}
+
+.search-empty {
+    color: #8294ad;
+    padding: 14px;
+    font-size: 12px;
+}
+
+/* OVERVIEW */
+
+.overview-panel {
+    margin-top: 35px;
+    padding: 24px;
+    border: 1px solid #34465f;
+    border-radius: 14px;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(79,128,205,.12), transparent 55%),
+        linear-gradient(145deg, rgba(25,38,58,.85), rgba(13,21,33,.9));
+}
+
+.overview-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.overview-heading {
+    color: #e7effc;
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.overview-hint {
+    color: #71839c;
+    font-size: 10px;
+}
+
+.overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.overview-item {
+    padding: 15px;
+    background: rgba(10,17,28,.55);
+    border: 1px solid rgba(100,130,175,.18);
+    border-radius: 10px;
+    transition: .2s ease;
+}
+
+.overview-item:hover {
+    transform: translateY(-3px);
+    border-color: rgba(121,165,255,.4);
+}
+
+.overview-value {
+    color: white;
+    font-size: 24px;
+    font-weight: 850;
+}
+
+.overview-name {
+    color: #899bb4;
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+/* SECTIONS */
+
+.doc-section {
+    padding-top: 65px;
+    scroll-margin-top: 105px;
+}
+
+.doc-section + .doc-section {
+    border-top: 1px solid rgba(115,145,190,.13);
+    margin-top: 60px;
+}
+
+.section-number {
+    color: #779ce5;
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 1.6px;
+}
+
+.doc-section h2 {
+    color: #f0f4fc;
+    font-size: 27px;
+    line-height: 1.3;
+    margin-top: 8px;
+}
+
+.doc-section h3 {
+    color: #dce8fa;
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 30px;
+    margin-bottom: 10px;
+}
+
+.doc-section h4 {
+    color: #dce8fa;
+    font-size: 13px;
+    margin-top: 20px;
+}
+
+.doc-section p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.95;
+    margin-top: 13px;
+}
+
+.doc-section strong {
+    color: #dce8fa;
+}
+
+.doc-section ul {
+    margin: 15px 0 15px 20px;
+    color: var(--muted);
+}
+
+.doc-section li {
+    font-size: 13px;
+    line-height: 1.9;
+    padding-left: 5px;
+    margin: 5px 0;
+}
+
+.doc-section li::marker {
+    color: #729bfa;
+}
+
+/* INFORMATION BOXES */
+
+.info-box {
+    margin-top: 22px;
+    padding: 17px 19px;
+    border: 1px solid rgba(105,155,240,.25);
+    border-left: 3px solid #729bfa;
+    border-radius: 9px;
+    background: rgba(65,110,190,.075);
+}
+
+.info-box-title {
+    color: #a9c5ff;
+    font-size: 11px;
+    font-weight: 850;
+    margin-bottom: 5px;
+}
+
+.info-box p {
+    margin-top: 0;
+    font-size: 12px;
+}
+
+.warning-box {
+    border-color: rgba(232,178,92,.24);
+    border-left-color: #d8a653;
+    background: rgba(190,135,50,.06);
+}
+
+.warning-box .info-box-title {
+    color: #e6bd7e;
+}
+
+/* TABLES */
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 20px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: rgba(15,23,35,.75);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 440px;
+}
+
+th {
+    background: rgba(105,145,210,.09);
+    color: #b8c9e2;
+    font-size: 10px;
+    font-weight: 850;
+    text-align: left;
+    text-transform: uppercase;
+    padding: 13px 16px;
+}
+
+td {
+    color: #a6b5c9;
+    font-size: 12px;
+    padding: 13px 16px;
+    border-top: 1px solid rgba(100,130,175,.13);
+}
+
+td strong {
+    color: #e1eafa;
+}
+
+td code {
+    color: #91b5ff;
+    background: rgba(105,155,240,.1);
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-size: 11px;
+}
+
+/* SPEC CARDS */
+
+.spec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.spec-card {
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: linear-gradient(145deg, rgba(24,36,54,.84), rgba(15,23,35,.84));
+    transition: .25s ease;
+}
+
+.spec-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(120,165,255,.4);
+}
+
+.spec-card-value {
+    color: #f1f5ff;
+    font-size: 23px;
+    font-weight: 850;
+}
+
+.spec-card-name {
+    color: #a5b3c7;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.spec-card-detail {
+    color: #75869e;
+    font-size: 10px;
+    margin-top: 7px;
+}
+
+/* EXPLORER COMMON */
+
+.explorer {
+    margin-top: 22px;
+    padding: 20px;
+    border: 1px solid #30425c;
+    border-radius: 14px;
+    background:
+        radial-gradient(circle at 100% 0%, rgba(73,118,190,.10), transparent 50%),
+        #111b2a;
+}
+
+.explorer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 17px;
+}
+
+.explorer-title {
+    color: #e7effc;
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.explorer-subtitle {
+    color: #8294ad;
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+.explorer-badge {
+    color: #9dbbfa;
+    background: rgba(105,155,240,.1);
+    border: 1px solid rgba(105,155,240,.22);
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.explorer-display {
+    min-height: 125px;
+    padding: 18px;
+    border: 1px solid rgba(105,145,210,.18);
+    border-radius: 10px;
+    background: rgba(6,12,21,.55);
+}
+
+.display-label {
+    color: #779ce5;
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.display-title {
+    color: white;
+    font-size: 19px;
+    font-weight: 850;
+    margin-top: 7px;
+}
+
+.display-description {
+    color: #9aa9bc;
+    font-size: 12px;
+    margin-top: 5px;
+    line-height: 1.7;
+}
+
+.interactive-note {
+    color: #8294ad;
+    font-size: 10px;
+    margin-top: 13px;
+}
+
+/* ARCHITECTURE EXPLORER */
+
+.architecture-options {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+    margin-bottom: 14px;
+}
+
+.architecture-option {
+    min-height: 85px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 5px;
+    padding: 12px;
+    border: 1px solid #2b3d56;
+    border-radius: 9px;
+    background: rgba(255,255,255,.025);
+    text-align: left;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.architecture-option:hover,
+.architecture-option.active {
+    border-color: #729bfa;
+    background: rgba(105,155,240,.13);
+}
+
+.architecture-option strong {
+    color: #e3edfc;
+    font-size: 11px;
+}
+
+.architecture-option small {
+    color: #8294ad;
+    font-size: 9px;
+}
+
+.option-icon {
+    color: #8fb4ff;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+/* OPCODE EXPLORER */
+
+.opcode-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+    margin-top: 18px;
+}
+
+.opcode-option {
+    padding: 13px 8px;
+    border: 1px solid #30435e;
+    border-radius: 9px;
+    background: #172439;
+    color: #a9c7ff;
+    font-family: Consolas, monospace;
+    font-size: 16px;
+    font-weight: 850;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.opcode-option:hover {
+    border-color: #79a5ff;
+    transform: translateY(-2px);
+}
+
+.opcode-option.active {
+    color: white;
+    border-color: #79a5ff;
+    background: linear-gradient(145deg, #31558b, #203b61);
+}
+
+.opcode-option small {
+    display: block;
+    color: #8294ad;
+    font-family: inherit;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+.opcode-detail-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.opcode-hex {
+    display: inline-block;
+    color: #a9c5ff;
+    background: rgba(105,155,240,.1);
+    border: 1px solid rgba(105,155,240,.2);
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+}
+
+.opcode-mnemonic {
+    font-family: Consolas, monospace;
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 850;
+    margin-top: 8px;
+}
+
+.opcode-category {
+    display: inline-block;
+    color: #8ce0b5;
+    background: rgba(101,214,160,.08);
+    border: 1px solid rgba(101,214,160,.2);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 9px;
+    font-weight: 800;
+    margin-top: 9px;
+}
+
+.opcode-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 13px;
+}
+
+.field-chip {
+    color: #a9bddc;
+    background: #172439;
+    border: 1px solid #30435e;
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-family: Consolas, monospace;
+    font-size: 10px;
+}
+
+/* INSTRUCTION CATEGORIES */
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.category-card {
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: rgba(17,25,37,.8);
+}
+
+.category-card h4 {
+    color: #a9c5ff;
+    margin: 0 0 10px;
+    font-size: 12px;
+}
+
+.category-card p {
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+.category-instructions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 12px;
+}
+
+.instruction-chip {
+    color: #c4d7f6;
+    background: rgba(105,155,240,.1);
+    border: 1px solid rgba(105,155,240,.2);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-family: Consolas, monospace;
+    font-size: 10px;
+}
+
+/* REGISTER EXPLORER */
+
+.register-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 17px;
+}
+
+.register-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.filter-button {
+    padding: 7px 11px;
+    border: 1px solid #35445a;
+    border-radius: 7px;
+    background: rgba(255,255,255,.025);
+    color: #9aa9bc;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.filter-button:hover,
+.filter-button.active {
+    color: #c7d9ff;
+    border-color: #729bfa;
+    background: rgba(105,155,240,.12);
+}
+
+.register-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 7px;
+    margin-top: 17px;
+}
+
+.register-cell {
+    min-height: 42px;
+    border: 1px solid #30435e;
+    border-radius: 7px;
+    background: #172439;
+    color: #a9bddc;
+    font-family: Consolas, monospace;
+    font-size: 10px;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.register-cell:hover {
+    border-color: #79a5ff;
+    color: white;
+}
+
+.register-cell.active {
+    background: #31558b;
+    color: white;
+    border-color: #91b5ff;
+}
+
+.register-cell.restricted {
+    border-color: rgba(230,189,126,.35);
+    background: rgba(190,135,50,.07);
+}
+
+.register-cell.restricted.active {
+    background: #71542d;
+    border-color: #e6bd7e;
+}
+
+.register-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 13px;
+    color: #8294ad;
+    font-size: 10px;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 3px;
+    margin-right: 5px;
+    background: #547fbd;
+}
+
+.legend-dot.restricted {
+    background: #a27b42;
+}
+
+.register-detail {
+    margin-top: 15px;
+    padding: 15px;
+    border: 1px solid rgba(105,145,210,.18);
+    border-radius: 9px;
+    background: rgba(6,12,21,.5);
+}
+
+.register-detail strong {
+    color: white;
+    font-size: 16px;
+}
+
+.register-detail p {
+    margin-top: 4px;
+    font-size: 11px;
+}
+
+/* MEMORY EXPLORER */
+
+.memory-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.memory-bank {
+    min-height: 48px;
+    border: 1px solid #30435e;
+    border-radius: 8px;
+    background: #172439;
+    color: #9eb8e2;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.memory-bank:hover {
+    border-color: #79a5ff;
+    background: #213653;
+    color: white;
+}
+
+.memory-bank.active {
+    color: white;
+    border-color: #79a5ff;
+    background: linear-gradient(145deg, #31558b, #203b61);
+}
+
+.memory-detail {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.memory-stat {
+    padding: 13px;
+    background: rgba(6,12,21,.5);
+    border: 1px solid rgba(105,145,210,.15);
+    border-radius: 9px;
+}
+
+.memory-stat strong {
+    display: block;
+    color: white;
+    font-size: 19px;
+}
+
+.memory-stat span {
+    display: block;
+    color: #8294ad;
+    font-size: 9px;
+    margin-top: 3px;
+}
+
+/* IO EXPLORER */
+
+.io-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.io-port {
+    min-height: 42px;
+    border: 1px solid #30435e;
+    border-radius: 7px;
+    color: #9eb8e2;
+    background: #172439;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.io-port:hover {
+    border-color: #62d9e9;
+    color: white;
+}
+
+.io-port.active {
+    background: #1e5264;
+    border-color: #62d9e9;
+    color: white;
+}
+
+/* ENCODING VISUAL */
+
+.encoding-card {
+    margin-top: 18px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: rgba(12,19,30,.75);
+}
+
+.encoding-title {
+    color: #dce8fa;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.bit-track {
+    display: flex;
+    width: 100%;
+    min-height: 48px;
+    overflow: hidden;
+    border-radius: 7px;
+    border: 1px solid #435674;
+}
+
+.bit-field {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    color: white;
+    font-family: Consolas, monospace;
+    font-size: 10px;
+    font-weight: 800;
+    border-right: 1px solid rgba(255,255,255,.2);
+    text-align: center;
+    padding: 5px 2px;
+}
+
+.bit-field:last-child {
+    border-right: 0;
+}
+
+.bit-opcode {
+    background: #31558b;
+}
+
+.bit-register {
+    background: #216077;
+}
+
+.bit-address {
+    background: #59477e;
+}
+
+.bit-remaining {
+    background: #73572f;
+}
+
+.bit-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+    color: #8294ad;
+    font-size: 10px;
+}
+
+.bit-legend span::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 5px;
+    background: #31558b;
+}
+
+.bit-legend .register::before {
+    background: #216077;
+}
+
+.bit-legend .address::before {
+    background: #59477e;
+}
+
+.bit-legend .remaining::before {
+    background: #73572f;
+}
+
+/* BANK TABLE */
+
+.bank-table td:first-child {
+    font-weight: 800;
+    color: #dce8fa;
+}
+
+/* COPY */
+
+.copy-button {
+    border: 1px solid #354967;
+    background: rgba(105,155,240,.08);
+    color: #a9c5ff;
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 10px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.copy-button:hover {
+    color: white;
+    border-color: #79a5ff;
+    background: rgba(105,155,240,.17);
+}
+
+.copy-button.copied {
+    color: #8ce0b5;
+    border-color: rgba(101,214,160,.5);
+}
+
+/* PAGE NAVIGATION */
+
+.page-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 75px;
+    padding-top: 25px;
+    border-top: 1px solid var(--border);
+}
+
+.page-navigation a {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: rgba(255,255,255,.02);
+    transition: .2s ease;
+}
+
+.page-navigation a:hover {
+    border-color: #648dff;
+    background: rgba(105,155,240,.08);
+    transform: translateY(-2px);
+}
+
+.nav-caption {
+    color: #71839c;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.nav-title {
+    color: #c7d7ed;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+/* FOOTER */
+
+footer {
+    border-top: 1px solid rgba(140,175,235,.13);
+    background: rgba(8,13,21,.6);
+}
+
+.footer-inner {
+    max-width: 1450px;
+    margin: auto;
+    padding: 27px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.footer-logo {
+    color: white;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.footer-description {
+    color: #71839c;
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.footer-links a {
+    color: #899bb4;
+    font-size: 11px;
+}
+
+.footer-links a:hover {
+    color: #a9c5ff;
+}
+
+.no-search-results {
+    display: none;
+    margin-top: 30px;
+    padding: 30px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: #9aa9bc;
+    background: var(--surface);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1000px) {
+    .documentation-layout {
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 25px;
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+
+    .sidebar-collapsed.documentation-layout {
+        grid-template-columns: 65px minmax(0, 1fr);
+    }
+
+    .header-inner {
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+
+    .architecture-options {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 760px) {
+    .documentation-layout,
+    .documentation-layout.sidebar-collapsed,
+    .documentation-layout.sidebar-hidden {
+        display: block;
+        padding: 25px 20px 75px;
+    }
+
+    .sidebar,
+    .sidebar-collapsed .sidebar,
+    .sidebar-hidden .sidebar {
+        position: relative;
+        top: auto;
+        max-height: none;
+        overflow: visible;
+        display: block;
+        margin-bottom: 28px;
+        padding: 12px;
+    }
+
+    .sidebar-toggle,
+    .sidebar-reopen {
+        display: none !important;
+    }
+
+    .mobile-nav-toggle {
+        display: flex;
+    }
+
+    .mobile-nav-panel {
+        display: none;
+        padding-top: 13px;
+    }
+
+    .mobile-nav-panel.open {
+        display: block;
+    }
+
+    .documentation-content {
+        max-width: none;
+    }
+
+    .doc-section {
+        padding-top: 45px;
+    }
+
+    .doc-section + .doc-section {
+        margin-top: 45px;
+    }
+
+    .register-grid,
+    .memory-grid,
+    .io-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 5px;
+    }
+
+    .register-cell,
+    .memory-bank,
+    .io-port {
+        min-height: 36px;
+        font-size: 9px;
+    }
+}
+
+@media (max-width: 520px) {
+    .header-inner {
+        padding: 12px 15px;
+    }
+
+    .logo-caption {
+        font-size: 8px;
+    }
+
+    .logo-text {
+        font-size: 19px;
+    }
+
+    .header-right {
+        gap: 6px;
+    }
+
+    .header-link {
+        font-size: 9px;
+        padding: 7px 9px;
+    }
+
+    .documentation-layout {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .page-title {
+        font-size: 39px;
+        letter-spacing: -1.8px;
+    }
+
+    .page-description {
+        font-size: 13px;
+    }
+
+    .overview-panel {
+        padding: 18px;
+    }
+
+    .overview-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .overview-value {
+        font-size: 21px;
+    }
+
+    .spec-grid,
+    .category-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .spec-card {
+        padding: 13px;
+    }
+
+    .spec-card-value {
+        font-size: 20px;
+    }
+
+    .doc-section h2 {
+        font-size: 24px;
+    }
+
+    .page-navigation a {
+        flex: 1;
+        padding: 10px;
+    }
+
+    .footer-inner {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .footer-links {
+        justify-content: center;
+    }
+
+    .explorer {
+        padding: 14px;
+    }
+
+    .memory-detail {
+        grid-template-columns: 1fr;
+    }
+
+    .register-grid,
+    .memory-grid,
+    .io-grid {
+        gap: 4px;
+    }
+
+    .register-cell,
+    .memory-bank,
+    .io-port {
+        min-height: 32px;
+        font-size: 8px;
+        border-radius: 5px;
+    }
+
+    .opcode-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+    }
+
+    .opcode-option {
+        font-size: 13px;
+        padding: 12px 4px;
+    }
+
+    .search-shortcut {
+        display: none;
+    }
+
+    .bit-field {
+        font-size: 8px;
+    }
+}
+
+/* ACCESSIBILITY */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="scroll-progress">
+    <div id="scroll-progress-bar"></div>
+</div>
+
+<div class="background" aria-hidden="true"></div>
+
+<header>
+    <div class="header-inner">
+
+        <a href="../index.html" class="logo" aria-label="NANO8 homepage">
+            <div class="logo-symbol">N8</div>
+            <div>
+                <div class="logo-text">NANO8</div>
+                <div class="logo-caption">PROCESSOR ARCHITECTURE</div>
+            </div>
+        </a>
+
+        <div class="header-right">
+            <a href="../index.html" class="header-link">Home</a>
+            <a href="getting-started.html" class="header-link">Get Started →</a>
+            <a href="documentation.html" class="header-link active">Documentation</a>
+        </div>
+
+    </div>
+</header>
+
+<button class="sidebar-reopen" id="sidebar-reopen"
+        aria-label="Show documentation sidebar" title="Show sidebar">☰</button>
+
+<div class="documentation-layout" id="documentation-layout">
+
+    <aside class="sidebar" id="documentation-sidebar">
+
+        <button class="sidebar-toggle" id="sidebar-toggle"
+                aria-label="Collapse sidebar" title="Collapse sidebar">
+            <span id="sidebar-toggle-icon">‹</span>
+        </button>
+
+        <div class="sidebar-heading">DOCUMENTATION</div>
+
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle"
+                aria-expanded="false">
+            On this page <span>⌄</span>
+        </button>
+
+        <nav class="mobile-nav-panel" id="mobile-nav-panel">
+
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">OVERVIEW</div>
+                <a href="#introduction" class="active"><span>01</span> Introduction</a>
+                <a href="#architecture"><span>02</span> Architecture</a>
+                <a href="#specifications"><span>03</span> Specifications</a>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">CORE COMPONENTS</div>
+                <a href="#instructions"><span>04</span> Instruction Set</a>
+                <a href="#instruction-categories"><span>05</span> Categories</a>
+                <a href="#registers"><span>06</span> Registers</a>
+                <a href="#memory"><span>07</span> Memory</a>
+                <a href="#input-output"><span>08</span> Input / Output</a>
+            </div>
+
+            <div class="sidebar-divider"></div>
+
+            <div class="sidebar-group">
+                <div class="sidebar-group-title">TECHNICAL REFERENCE</div>
+                <a href="#instruction-format"><span>09</span> Instruction Format</a>
+                <a href="#design-goals"><span>10</span> Design Goals</a>
+                <a href="#applications"><span>11</span> Applications</a>
+                <a href="#architecture-notes"><span>12</span> Architecture Notes</a>
+                <a href="#architecture-summary"><span>13</span> Summary</a>
+            </div>
+
+        </nav>
+    </aside>
+
+    <main class="documentation-content">
+
+        <div class="breadcrumb">
+            <a href="../index.html">NANO8</a>
+            <span>/</span>
+            <span>Documentation</span>
+        </div>
+
+        <div class="page-label">TECHNICAL REFERENCE</div>
+
+        <h1 class="page-title">NANO8 <span>Documentation.</span></h1>
+
+        <p class="page-description">
+            The technical reference for the NANO8 16-bit micro-RISC
+            instruction set architecture. Explore its eight instructions,
+            opcode assignments, register organization, banked memory,
+            instruction encoding and input/output capabilities.
+        </p>
+
+        <div class="page-meta">
+            <span>Architecture Reference</span>
+            <span>16-Bit ISA</span>
+            <span>8 Primary Instructions</span>
+        </div>
+
+        <div class="search-panel">
+            <div class="search-box">
+                <span class="search-icon">⌕</span>
+                <input type="search" id="doc-search"
+                       placeholder="Search instructions, registers, memory...">
+                <span class="search-shortcut">CTRL K</span>
+            </div>
+            <div class="search-results" id="search-results"></div>
+        </div>
+
+        <div class="overview-panel">
+            <div class="overview-top">
+                <div class="overview-heading">NANO8 AT A GLANCE</div>
+                <div class="overview-hint">Core specifications</div>
+            </div>
+
+            <div class="overview-grid">
+                <div class="overview-item">
+                    <div class="overview-value">16-bit</div>
+                    <div class="overview-name">Instruction width</div>
+                </div>
+                <div class="overview-item">
+                    <div class="overview-value">8</div>
+                    <div class="overview-name">Primary instructions</div>
+                </div>
+                <div class="overview-item">
+                    <div class="overview-value">3-bit</div>
+                    <div class="overview-name">Opcode width</div>
+                </div>
+                <div class="overview-item">
+                    <div class="overview-value">64</div>
+                    <div class="overview-name">General-purpose registers</div>
+                </div>
+                <div class="overview-item">
+                    <div class="overview-value">4,096</div>
+                    <div class="overview-name">Memory locations</div>
+                </div>
+                <div class="overview-item">
+                    <div class="overview-value">32</div>
+                    <div class="overview-name">Bidirectional I/O ports</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 01 INTRODUCTION -->
+
+        <section class="doc-section" id="introduction"
+                 data-search="introduction overview nano8 16 bit micro risc isa">
+
+            <div class="section-number">01 / OVERVIEW</div>
+            <h2>Introduction</h2>
+
+            <p>
+                NANO8 is a <strong>16-bit micro-RISC instruction set
+                architecture (ISA)</strong> designed around exactly eight
+                primary instructions. It defines a compact architecture
+                for exploring machine instructions, register organization,
+                memory access, input/output systems and low-level computing.
+            </p>
+
+            <p>
+                The architecture combines a small instruction set with
+                64 general-purpose registers, banked memory and 32
+                bidirectional I/O ports. Its fixed instruction width and
+                compact opcode make it a useful subject for studying
+                processor design and digital computing.
+            </p>
+
+            <div class="info-box">
+                <div class="info-box-title">IMPORTANT DISTINCTION</div>
+                <p>
+                    NANO8 is an instruction set architecture, not a physical
+                    microcontroller or manufactured processor. It describes
+                    an architectural design that can serve as a basis for
+                    processor implementation.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- 02 ARCHITECTURE -->
+
+        <section class="doc-section" id="architecture"
+                 data-search="architecture components instruction set registers memory input output">
+
+            <div class="section-number">02 / OVERVIEW</div>
+            <h2>Architecture</h2>
+
+            <p>
+                NANO8 uses a 16-bit instruction architecture. Its major
+                components are the instruction set, general-purpose
+                registers, banked memory and input/output interface.
+            </p>
+
+            <h3>Explore the architecture</h3>
+
+            <p>Select a component to inspect its role and specifications.</p>
+
+            <div class="explorer">
+                <div class="explorer-header">
+                    <div>
+                        <div class="explorer-title">Architecture explorer</div>
+                        <div class="explorer-subtitle">Select a component</div>
+                    </div>
+                    <span class="explorer-badge">INTERACTIVE</span>
+                </div>
+
+                <div class="architecture-options">
+                    <button class="architecture-option active" data-component="isa">
+                        <span class="option-icon">01</span>
+                        <strong>Instruction set</strong>
+                        <small>8 primary instructions</small>
+                    </button>
+
+                    <button class="architecture-option" data-component="registers">
+                        <span class="option-icon">02</span>
+                        <strong>Registers</strong>
+                        <small>64 general-purpose registers</small>
+                    </button>
+
+                    <button class="architecture-option" data-component="memory">
+                        <span class="option-icon">03</span>
+                        <strong>Memory</strong>
+                        <small>16 banks</small>
+                    </button>
+
+                    <button class="architecture-option" data-component="io">
+                        <span class="option-icon">04</span>
+                        <strong>Input / Output</strong>
+                        <small>32 bidirectional ports</small>
+                    </button>
+                </div>
+
+                <div class="explorer-display" id="architecture-display">
+                    <div class="display-label">Selected component</div>
+                    <div class="display-title">Instruction set</div>
+                    <div class="display-description">
+                        NANO8 defines eight primary instructions. Each
+                        instruction is identified by a 3-bit opcode.
+                    </div>
+                </div>
+            </div>
+
+            <h3>Architectural specifications</h3>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Component</th><th>Specification</th><th>Role</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Instruction set</strong></td><td>8 instructions</td><td>Defines available operations.</td></tr>
+                        <tr><td><strong>Instruction width</strong></td><td>16 bits</td><td>Defines instruction word size.</td></tr>
+                        <tr><td><strong>Opcode</strong></td><td>3 bits</td><td>Identifies the instruction.</td></tr>
+                        <tr><td><strong>Registers</strong></td><td>64 general-purpose</td><td>Provides register storage.</td></tr>
+                        <tr><td><strong>Memory</strong></td><td>16 banks</td><td>Organizes memory into banks.</td></tr>
+                        <tr><td><strong>I/O</strong></td><td>32 bidirectional ports</td><td>Provides peripheral communication.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-box">
+                <div class="info-box-title">ARCHITECTURE NOTE</div>
+                <p>
+                    This overview describes the major architectural areas.
+                    It is not a physical circuit diagram or a complete
+                    processor datapath.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- 03 SPECIFICATIONS -->
+
+        <section class="doc-section" id="specifications"
+                 data-search="technical specifications instruction width opcode registers bank memory ports">
+
+            <div class="section-number">03 / OVERVIEW</div>
+            <h2>Technical specifications</h2>
+
+            <p>
+                A consolidated reference to the currently defined
+                NANO8 architectural specifications.
+            </p>
+
+            <div class="spec-grid">
+                <div class="spec-card">
+                    <div class="spec-card-value">16-bit</div>
+                    <div class="spec-card-name">Instruction width</div>
+                    <div class="spec-card-detail">Fixed instruction word size.</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-card-value">8</div>
+                    <div class="spec-card-name">Primary instructions</div>
+                    <div class="spec-card-detail">Exactly eight primary operations.</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-card-value">3-bit</div>
+                    <div class="spec-card-name">Opcode width</div>
+                    <div class="spec-card-detail">Bits 15–13.</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-card-value">64</div>
+                    <div class="spec-card-name">General-purpose registers</div>
+                    <div class="spec-card-detail">R0 through R63.</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-card-value">16</div>
+                    <div class="spec-card-name">Memory banks</div>
+                    <div class="spec-card-detail">Selected using a 4-bit bank register.</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-card-value">4,096</div>
+                    <div class="spec-card-name">Memory locations</div>
+                    <div class="spec-card-detail">256 locations per bank.</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-card-value">4-bit</div>
+                    <div class="spec-card-name">Bank register</div>
+                    <div class="spec-card-detail">Sixteen possible bank selections.</div>
+                </div>
+                <div class="spec-card">
+                    <div class="spec-card-value">32</div>
+                    <div class="spec-card-name">Bidirectional I/O ports</div>
+                    <div class="spec-card-detail">P0 through P31.</div>
+                </div>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;margin-top:15px;">
+                <button class="copy-button"
+                    data-copy="NANO8 Specifications&#10;Instruction width: 16 bits&#10;Primary instructions: 8&#10;Opcode width: 3 bits&#10;Opcode position: Bits 15-13&#10;General-purpose registers: 64 (R0-R63)&#10;Memory banks: 16&#10;Locations per bank: 256&#10;Total memory locations: 4096&#10;Bank register: 4 bits&#10;I/O ports: 32 (P0-P31)">
+                    Copy specifications
+                </button>
+            </div>
+
+        </section>
+
+        <!-- 04 INSTRUCTION SET -->
+
+        <section class="doc-section" id="instructions"
+                 data-search="instruction set opcode binary hexadecimal LDR STR MOV ADD INP OUT JZ JAL">
+
+            <div class="section-number">04 / CORE COMPONENTS</div>
+            <h2>Instruction set</h2>
+
+            <p>
+                NANO8 contains exactly <strong>eight primary instructions</strong>.
+                Each instruction is identified by a unique 3-bit opcode.
+                Since three bits can represent eight different combinations,
+                all possible opcode patterns are used.
+            </p>
+
+            <h3>Interactive opcode explorer</h3>
+
+            <p>
+                Select any opcode to inspect its binary value, hexadecimal
+                value, mnemonic, operation, category and defined field sizes.
+            </p>
+
+            <div class="explorer">
+
+                <div class="explorer-header">
+                    <div>
+                        <div class="explorer-title">NANO8 opcode explorer</div>
+                        <div class="explorer-subtitle">Eight instructions · Three-bit opcode</div>
+                    </div>
+                    <span class="explorer-badge">8 / 8 OPCODES</span>
+                </div>
+
+                <div class="opcode-grid" id="opcode-grid"></div>
+
+                <div class="explorer-display" id="opcode-display" style="margin-top:15px;">
+                    <div class="display-label">Selected instruction</div>
+                    <div class="opcode-detail-top">
+                        <div class="opcode-mnemonic">LDR Rd, addr</div>
+                        <span class="opcode-hex">0x0</span>
+                    </div>
+                    <div class="opcode-category">DATA TRANSFER</div>
+                    <div class="display-description">
+                        Load data from memory into a register.
+                    </div>
+                </div>
+
+                <div class="interactive-note">
+                    Select an instruction above to see its full reference.
+                </div>
+            </div>
+
+            <h3>Complete instruction reference</h3>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Binary</th>
+                            <th>Hex</th>
+                            <th>Mnemonic</th>
+                            <th>Operation</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>000</code></td><td><code>0x0</code></td><td><strong>LDR Rd, addr</strong></td><td>Load from memory.</td></tr>
+                        <tr><td><code>001</code></td><td><code>0x1</code></td><td><strong>STR Rs, addr</strong></td><td>Store to memory.</td></tr>
+                        <tr><td><code>010</code></td><td><code>0x2</code></td><td><strong>MOV Rd, Rs</strong></td><td>Copy between registers.</td></tr>
+                        <tr><td><code>011</code></td><td><code>0x3</code></td><td><strong>ADD Rd, Rs</strong></td><td>Register addition.</td></tr>
+                        <tr><td><code>100</code></td><td><code>0x4</code></td><td><strong>INP Rd, P_addr</strong></td><td>Read from an I/O port.</td></tr>
+                        <tr><td><code>101</code></td><td><code>0x5</code></td><td><strong>OUT P_addr, Rs</strong></td><td>Write to an I/O port.</td></tr>
+                        <tr><td><code>110</code></td><td><code>0x6</code></td><td><strong>JZ Rc, Rt</strong></td><td>Conditional jump.</td></tr>
+                        <tr><td><code>111</code></td><td><code>0x7</code></td><td><strong>JAL Rd, Rt</strong></td><td>Jump and link.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-box">
+                <div class="info-box-title">OPCODE POSITION</div>
+                <p>
+                    The opcode occupies bits 15–13 of the 16-bit instruction
+                    word. The remaining bits are allocated according to
+                    the instruction format.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- 05 CATEGORIES -->
+
+        <section class="doc-section" id="instruction-categories"
+                 data-search="instruction categories data transfer arithmetic input output control flow LDR STR MOV ADD INP OUT JZ JAL">
+
+            <div class="section-number">05 / CORE COMPONENTS</div>
+            <h2>Instruction categories</h2>
+
+            <p>
+                The eight NANO8 instructions are grouped by their functional
+                purpose. These categories make it easier to understand how
+                the instruction set is organized.
+            </p>
+
+            <div class="category-grid">
+
+                <div class="category-card">
+                    <h4>01 / Data Transfer</h4>
+                    <p>
+                        Instructions for moving information between
+                        registers and memory.
+                    </p>
+                    <div class="category-instructions">
+                        <span class="instruction-chip">LDR</span>
+                        <span class="instruction-chip">STR</span>
+                        <span class="instruction-chip">MOV</span>
+                    </div>
+                    <p>
+                        LDR loads memory data into a register. STR stores
+                        register data in memory. MOV copies data between
+                        general-purpose registers.
+                    </p>
+                </div>
+
+                <div class="category-card">
+                    <h4>02 / Arithmetic</h4>
+                    <p>
+                        Instructions for arithmetic operations.
+                    </p>
+                    <div class="category-instructions">
+                        <span class="instruction-chip">ADD</span>
+                    </div>
+                    <p>
+                        ADD performs register addition and updates
+                        ALU flags according to the supplied architecture
+                        description. Exact flag definitions remain to
+                        be formally specified.
+                    </p>
+                </div>
+
+                <div class="category-card">
+                    <h4>03 / Input and Output</h4>
+                    <p>
+                        Instructions for communication with I/O ports.
+                    </p>
+                    <div class="category-instructions">
+                        <span class="instruction-chip">INP</span>
+                        <span class="instruction-chip">OUT</span>
+                    </div>
+                    <p>
+                        INP reads data from a bidirectional port.
+                        OUT writes register data to a bidirectional port.
+                    </p>
+                </div>
+
+                <div class="category-card">
+                    <h4>04 / Control Flow</h4>
+                    <p>
+                        Instructions for changing program execution flow.
+                    </p>
+                    <div class="category-instructions">
+                        <span class="instruction-chip">JZ</span>
+                        <span class="instruction-chip">JAL</span>
+                    </div>
+                    <p>
+                        JZ performs a conditional jump when its condition
+                        register is zero. JAL saves a return address and
+                        jumps to a register-held address.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- 06 REGISTERS -->
+
+        <section class="doc-section" id="registers"
+                 data-search="registers general purpose R0 R31 R63 LDR STR MOV ADD JZ JAL">
+
+            <div class="section-number">06 / CORE COMPONENTS</div>
+            <h2>Register organization</h2>
+
+            <p>
+                NANO8 provides <strong>64 general-purpose registers</strong>,
+                identified as R0 through R63. Register fields are sized
+                according to the number of registers supported by each
+                instruction.
+            </p>
+
+            <h3>Interactive register explorer</h3>
+
+            <p>
+                Select any register to inspect its position. The highlighted
+                range identifies the registers available to LDR and STR.
+            </p>
+
+            <div class="explorer">
+                <div class="explorer-header">
+                    <div>
+                        <div class="explorer-title">Register explorer</div>
+                        <div class="explorer-subtitle">R0 through R63</div>
+                    </div>
+                    <span class="explorer-badge">64 REGISTERS</span>
+                </div>
+
+                <div class="register-controls">
+                    <div class="register-filter">
+                        <button class="filter-button active" data-register-filter="all">All registers</button>
+                        <button class="filter-button" data-register-filter="ldr">LDR / STR range</button>
+                        <button class="filter-button" data-register-filter="other">Other registers</button>
+                    </div>
+                </div>
+
+                <div class="register-grid" id="register-grid"></div>
+
+                <div class="register-legend">
+                    <span><i class="legend-dot"></i> R0–R31: LDR / STR range</span>
+                    <span><i class="legend-dot restricted"></i> R32–R63: outside that range</span>
+                </div>
+
+                <div class="register-detail" id="register-detail">
+                    <strong>R0</strong>
+                    <p>Included in the stated LDR / STR register range.</p>
+                </div>
+            </div>
+
+            <h3>Register access</h3>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Instruction</th><th>Register access</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>LDR</strong></td><td>R0–R31</td></tr>
+                        <tr><td><strong>STR</strong></td><td>R0–R31</td></tr>
+                        <tr><td><strong>MOV</strong></td><td>R0–R63</td></tr>
+                        <tr><td><strong>ADD</strong></td><td>R0–R63</td></tr>
+                        <tr><td><strong>JZ</strong></td><td>R0–R63</td></tr>
+                        <tr><td><strong>JAL</strong></td><td>R0–R63</td></tr>
+                        <tr><td><strong>INP</strong></td><td>R0–R63</td></tr>
+                        <tr><td><strong>OUT</strong></td><td>R0–R63</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-box">
+                <div class="info-box-title">REGISTER FIELD WIDTH</div>
+                <p>
+                    A 6-bit register identifier can represent 64 possible
+                    register numbers. LDR and STR use a 5-bit register
+                    field to address their restricted R0–R31 range.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- 07 MEMORY -->
+
+        <section class="doc-section" id="memory"
+                 data-search="memory banking bank register BR 16 banks 256 locations 4096 address physical address">
+
+            <div class="section-number">07 / CORE COMPONENTS</div>
+            <h2>Memory organization</h2>
+
+            <p>
+                NANO8 uses banked memory consisting of <strong>16 banks</strong>.
+                Each bank contains 256 locations, giving the architecture
+                a total of <strong>4,096 memory locations</strong>.
+            </p>
+
+            <h3>Interactive memory bank explorer</h3>
+
+            <p>
+                Select a bank to inspect its bank-register value,
+                physical address range and number of locations.
+            </p>
+
+            <div class="explorer">
+                <div class="explorer-header">
+                    <div>
+                        <div class="explorer-title">Memory bank explorer</div>
+                        <div class="explorer-subtitle">Sixteen selectable banks</div>
+                    </div>
+                    <span class="explorer-badge">4-BIT BR</span>
+                </div>
+
+                <div class="memory-grid" id="memory-grid"></div>
+
+                <div class="memory-detail">
+                    <div class="memory-stat">
+                        <strong id="selected-bank-number">0</strong>
+                        <span>Selected bank</span>
+                    </div>
+                    <div class="memory-stat">
+                        <strong>256</strong>
+                        <span>Locations per bank</span>
+                    </div>
+                    <div class="memory-stat">
+                        <strong>4,096</strong>
+                        <span>Total locations</span>
+                    </div>
+                </div>
+
+                <div class="explorer-display" style="margin-top:15px;">
+                    <div class="display-label">Selected memory bank</div>
+                    <div class="display-title" id="selected-bank-title">Bank 0</div>
+                    <div class="display-description" id="selected-bank-description">
+                        BR = 0000. Address range: 0–255.
+                    </div>
+                </div>
+            </div>
+
+            <h3>Memory banking specifications</h3>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Property</th><th>Specification</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Number of banks</td><td><strong>16</strong></td></tr>
+                        <tr><td>Locations per bank</td><td><strong>256</strong></td></tr>
+                        <tr><td>Bank register width</td><td><strong>4 bits</strong></td></tr>
+                        <tr><td>Local address width</td><td><strong>8 bits</strong></td></tr>
+                        <tr><td>Combined physical address width</td><td><strong>12 bits</strong></td></tr>
+                        <tr><td>Total memory locations</td><td><strong>4,096</strong></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Bank register (BR)</h3>
+
+            <p>
+                NANO8 uses a dedicated <strong>4-bit Bank Register (BR)</strong>
+                to select one of its 16 memory banks. A four-bit value
+                provides sixteen possible selections, from 0000 to 1111.
+            </p>
+
+            <div class="table-wrap">
+                <table class="bank-table">
+                    <thead>
+                        <tr>
+                            <th>BR value</th>
+                            <th>Selected bank</th>
+                            <th>Address range</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><code>0000</code></td><td>Bank 0</td><td>0–255</td></tr>
+                        <tr><td><code>0001</code></td><td>Bank 1</td><td>256–511</td></tr>
+                        <tr><td><code>0010</code></td><td>Bank 2</td><td>512–767</td></tr>
+                        <tr><td><code>0011</code></td><td>Bank 3</td><td>768–1023</td></tr>
+                        <tr><td><code>0100</code></td><td>Bank 4</td><td>1024–1279</td></tr>
+                        <tr><td><code>0101</code></td><td>Bank 5</td><td>1280–1535</td></tr>
+                        <tr><td><code>0110</code></td><td>Bank 6</td><td>1536–1791</td></tr>
+                        <tr><td><code>0111</code></td><td>Bank 7</td><td>1792–2047</td></tr>
+                        <tr><td><code>1000</code></td><td>Bank 8</td><td>2048–2303</td></tr>
+                        <tr><td><code>1001</code></td><td>Bank 9</td><td>2304–2559</td></tr>
+                        <tr><td><code>1010</code></td><td>Bank 10</td><td>2560–2815</td></tr>
+                        <tr><td><code>1011</code></td><td>Bank 11</td><td>2816–3071</td></tr>
+                        <tr><td><code>1100</code></td><td>Bank 12</td><td>3072–3327</td></tr>
+                        <tr><td><code>1101</code></td><td>Bank 13</td><td>3328–3583</td></tr>
+                        <tr><td><code>1110</code></td><td>Bank 14</td><td>3584–3839</td></tr>
+                        <tr><td><code>1111</code></td><td>Bank 15</td><td>3840–4095</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Physical address calculation</h3>
+
+            <p>
+                The bank number and local address can be combined to
+                calculate the physical address.
+            </p>
+
+            <div class="encoding-card">
+                <div class="encoding-title">Physical address formula</div>
+                <div style="font-family:Consolas,monospace;color:#a9c5ff;font-size:clamp(15px,3vw,22px);padding:10px 0;">
+                    Physical Address = BR × 256 + Address
+                </div>
+                <p style="font-size:11px;margin-top:5px;">
+                    BR selects the bank. Address represents the 8-bit
+                    local address within that bank.
+                </p>
+            </div>
+
+            <h4>Example calculation</h4>
+
+            <div class="table-wrap">
+                <table>
+                    <tbody>
+                        <tr><td>Bank register</td><td><strong>0010 (Bank 2)</strong></td></tr>
+                        <tr><td>Local address</td><td><strong>50</strong></td></tr>
+                        <tr><td>Calculation</td><td><strong>2 × 256 + 50</strong></td></tr>
+                        <tr><td>Physical address</td><td><strong>562</strong></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Bank selection</h3>
+
+            <p>
+                LDR and STR continue to use an 8-bit local address field.
+                The memory hardware uses BR to select the corresponding
+                bank. Bank selection is handled through hardware rather
+                than an additional primary instruction.
+            </p>
+
+            <div class="info-box warning-box">
+                <div class="info-box-title">PROPOSED BANK-CONTROL INTERFACE</div>
+                <p>
+                    A reserved control I/O port is proposed for accessing BR.
+                    The proposed behavior is for OUT to update BR using the
+                    lower four bits of the source register, while INP reads
+                    the current BR value. This port must be reserved and
+                    its behavior formally defined before it can be treated
+                    as a finalized architectural feature.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- 08 INPUT OUTPUT -->
+
+        <section class="doc-section" id="input-output"
+                 data-search="input output IO ports P0 P31 bidirectional INP OUT port address">
+
+            <div class="section-number">08 / CORE COMPONENTS</div>
+            <h2>Input / Output</h2>
+
+            <p>
+                NANO8 provides <strong>32 bidirectional I/O ports</strong>,
+                identified as P0 through P31. Each port supports both
+                reading and writing, depending on its peripheral interface
+                and direction configuration.
+            </p>
+
+            <h3>Interactive I/O port explorer</h3>
+
+            <p>
+                Select a port to inspect its identifier and its position
+                in the NANO8 I/O collection.
+            </p>
+
+            <div class="explorer">
+                <div class="explorer-header">
+                    <div>
+                        <div class="explorer-title">I/O port explorer</div>
+                        <div class="explorer-subtitle">P0 through P31</div>
+                    </div>
+                    <span class="explorer-badge">32 PORTS</span>
+                </div>
+
+                <div class="io-grid" id="io-grid"></div>
+
+                <div class="explorer-display" style="margin-top:15px;">
+                    <div class="display-label">Selected I/O port</div>
+                    <div class="display-title" id="selected-port-title">P0</div>
+                    <div class="display-description" id="selected-port-description">
+                        P0 is one of the 32 bidirectional I/O ports.
+                        It supports input and output functionality.
+                    </div>
+                </div>
+            </div>
+
+            <h3>I/O specifications</h3>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Property</th><th>Specification</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Port count</td><td><strong>32</strong></td></tr>
+                        <tr><td>Port range</td><td><strong>P0–P31</strong></td></tr>
+                        <tr><td>Port address width</td><td><strong>5 bits</strong></td></tr>
+                        <tr><td>Input instruction</td><td><strong>INP</strong></td></tr>
+                        <tr><td>Output instruction</td><td><strong>OUT</strong></td></tr>
+                        <tr><td>Port direction</td><td><strong>Bidirectional</strong></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>INP and OUT</h3>
+
+            <div class="category-grid">
+                <div class="category-card">
+                    <h4>INP — Read from a port</h4>
+                    <div class="category-instructions">
+                        <span class="instruction-chip">INP Rd, P_addr</span>
+                    </div>
+                    <p>
+                        Reads data from a selected bidirectional I/O port
+                        into a general-purpose register.
+                    </p>
+                </div>
+
+                <div class="category-card">
+                    <h4>OUT — Write to a port</h4>
+                    <div class="category-instructions">
+                        <span class="instruction-chip">OUT P_addr, Rs</span>
+                    </div>
+                    <p>
+                        Writes data from a source register to a selected
+                        bidirectional I/O port.
+                    </p>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <div class="info-box-title">I/O IMPLEMENTATION DETAILS</div>
+                <p>
+                    Exact electrical behavior, peripheral interfaces,
+                    control registers and direction configuration
+                    require further formal specification.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- 09 INSTRUCTION FORMAT -->
+
+        <section class="doc-section" id="instruction-format"
+                 data-search="instruction format encoding 16 bit opcode bits 15 13 register fields address fields">
+
+            <div class="section-number">09 / TECHNICAL REFERENCE</div>
+            <h2>Instruction format</h2>
+
+            <p>
+                NANO8 uses a fixed <strong>16-bit instruction width</strong>.
+                The 3-bit opcode occupies bits 15–13. The remaining
+                thirteen bits are allocated according to the selected
+                instruction format.
+            </p>
+
+            <h3>General instruction configuration</h3>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Property</th><th>Specification</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Instruction width</td><td><strong>16 bits</strong></td></tr>
+                        <tr><td>Opcode width</td><td><strong>3 bits</strong></td></tr>
+                        <tr><td>Opcode position</td><td><strong>Bits 15–13</strong></td></tr>
+                        <tr><td>General register ID width</td><td><strong>6 bits</strong></td></tr>
+                        <tr><td>Bidirectional I/O ports</td><td><strong>32</strong></td></tr>
+                        <tr><td>Port address width</td><td><strong>5 bits</strong></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Instruction bit allocation</h3>
+
+            <p>
+                The following table shows the supplied field widths
+                for each instruction. Remaining bits are available
+                for defined control fields or reserved use.
+            </p>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Instruction</th>
+                            <th>Opcode</th>
+                            <th>Register fields</th>
+                            <th>Address / Port</th>
+                            <th>Remaining</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>LDR</strong></td><td>3</td><td>5</td><td>8</td><td>0</td></tr>
+                        <tr><td><strong>STR</strong></td><td>3</td><td>5</td><td>8</td><td>0</td></tr>
+                        <tr><td><strong>MOV</strong></td><td>3</td><td>6 + 6</td><td>—</td><td>1</td></tr>
+                        <tr><td><strong>ADD</strong></td><td>3</td><td>6 + 6</td><td>—</td><td>1</td></tr>
+                        <tr><td><strong>INP</strong></td><td>3</td><td>6</td><td>5</td><td>2</td></tr>
+                        <tr><td><strong>OUT</strong></td><td>3</td><td>6</td><td>5</td><td>2</td></tr>
+                        <tr><td><strong>JZ</strong></td><td>3</td><td>6 + 6</td><td>—</td><td>1</td></tr>
+                        <tr><td><strong>JAL</strong></td><td>3</td><td>6 + 6</td><td>—</td><td>1</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Interactive instruction format explorer</h3>
+
+            <p>
+                Select an instruction to view its field widths as a
+                proportional 16-bit allocation. This visual represents
+                field sizes, not unspecified bit positions.
+            </p>
+
+            <div class="explorer">
+                <div class="explorer-header">
+                    <div>
+                        <div class="explorer-title">16-bit format explorer</div>
+                        <div class="explorer-subtitle">Select an instruction</div>
+                    </div>
+                    <span class="explorer-badge">16 BITS</span>
+                </div>
+
+                <div class="register-filter" id="format-buttons">
+                    <button class="filter-button active" data-format="LDR">LDR</button>
+                    <button class="filter-button" data-format="STR">STR</button>
+                    <button class="filter-button" data-format="MOV">MOV</button>
+                    <button class="filter-button" data-format="ADD">ADD</button>
+                    <button class="filter-button" data-format="INP">INP</button>
+                    <button class="filter-button" data-format="OUT">OUT</button>
+                    <button class="filter-button" data-format="JZ">JZ</button>
+                    <button class="filter-button" data-format="JAL">JAL</button>
+                </div>
+
+                <div class="encoding-card">
+                    <div class="encoding-title" id="format-title">LDR — 16-bit allocation</div>
+                    <div class="bit-track" id="format-track"></div>
+                    <div class="bit-legend">
+                        <span>Opcode</span>
+                        <span class="register">Register</span>
+                        <span class="address">Address / Port</span>
+                        <span class="remaining">Remaining</span>
+                    </div>
+                    <p id="format-description" style="font-size:11px;">
+                        3 opcode bits, 5 register bits and 8 address bits.
+                    </p>
+                </div>
+            </div>
+
+            <h3>Understanding the fields</h3>
+
+            <ul>
+                <li><strong>Opcode:</strong> The 3-bit instruction identifier.</li>
+                <li><strong>Register fields:</strong> Identify registers used by an instruction.</li>
+                <li><strong>Address field:</strong> The 8-bit local memory address used by LDR and STR.</li>
+                <li><strong>Port field:</strong> The 5-bit port address used by INP and OUT.</li>
+                <li><strong>Remaining bits:</strong> Available for formally defined control fields or reserved use.</li>
+            </ul>
+
+            <div class="info-box warning-box">
+                <div class="info-box-title">ENCODING DETAILS THAT NEED FORMAL DEFINITION</div>
+                <p>
+                    Apart from the opcode position at bits 15–13 and
+                    the supplied field widths, the exact positions and
+                    meanings of individual operand and remaining fields
+                    still require formal specification. This reference
+                    deliberately avoids inventing those positions.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- 10 DESIGN GOALS -->
+
+        <section class="doc-section" id="design-goals"
+                 data-search="design goals minimalism compact encoding hardware simplicity register flexibility expandable memory peripheral communication risc">
+
+            <div class="section-number">10 / DESIGN</div>
+            <h2>Design goals</h2>
+
+            <p>
+                NANO8 is designed around a small instruction set and
+                compact architectural organization. Its design goals
+                describe the principles behind the architecture.
+            </p>
+
+            <div class="category-grid">
+                <div class="category-card">
+                    <h4>Minimalism</h4>
+                    <p>Maintain exactly eight primary instructions.</p>
+                </div>
+                <div class="category-card">
+                    <h4>Compact encoding</h4>
+                    <p>Keep every instruction within a 16-bit word.</p>
+                </div>
+                <div class="category-card">
+                    <h4>Hardware simplicity</h4>
+                    <p>Use a small primary instruction set and straightforward instruction decoding as a design objective.</p>
+                </div>
+                <div class="category-card">
+                    <h4>Register flexibility</h4>
+                    <p>Provide 64 general-purpose registers.</p>
+                </div>
+                <div class="category-card">
+                    <h4>Expandable memory</h4>
+                    <p>Use bank selection without widening the LDR and STR local address fields.</p>
+                </div>
+                <div class="category-card">
+                    <h4>Peripheral communication</h4>
+                    <p>Support bidirectional communication through 32 I/O ports.</p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 11 APPLICATIONS -->
+
+        <section class="doc-section" id="applications"
+                 data-search="applications educational CPU FPGA processor digital logic emulator assembler embedded systems Brainfuck compiler">
+
+            <div class="section-number">11 / APPLICATIONS</div>
+            <h2>Potential applications</h2>
+
+            <p>
+                The NANO8 architecture can be explored in several
+                educational and development contexts. These are
+                potential applications of the architecture, not
+                claims of existing hardware implementations.
+            </p>
+
+            <div class="category-grid">
+                <div class="category-card">
+                    <h4>Educational CPU architecture</h4>
+                    <p>
+                        Study instruction decoding, registers,
+                        memory organization and processor concepts.
+                    </p>
+                </div>
+                <div class="category-card">
+                    <h4>FPGA-based processor projects</h4>
+                    <p>
+                        Use the ISA as a starting point for designing
+                        and exploring a custom processor implementation.
+                    </p>
+                </div>
+                <div class="category-card">
+                    <h4>Digital logic experiments</h4>
+                    <p>
+                        Explore instruction formats, binary operations
+                        and architectural organization.
+                    </p>
+                </div>
+                <div class="category-card">
+                    <h4>CPU emulators and assemblers</h4>
+                    <p>
+                        Develop software tools that represent and
+                        process NANO8 instructions.
+                    </p>
+                </div>
+                <div class="category-card">
+                    <h4>Minimalist embedded control</h4>
+                    <p>
+                        Explore compact processor designs and
+                        peripheral communication concepts.
+                    </p>
+                </div>
+                <div class="category-card">
+                    <h4>Brainfuck compiler targets</h4>
+                    <p>
+                        Experiment with translating a small
+                        programming language into a custom ISA.
+                    </p>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 12 ARCHITECTURAL NOTES -->
+
+        <section class="doc-section" id="architecture-notes"
+                 data-search="architectural notes undefined specifications reserved fields reset initialization flags branch target semantics memory width bank reset peripheral IO overflow wrapping jump link program counter">
+
+            <div class="section-number">12 / TECHNICAL REFERENCE</div>
+            <h2>Architectural notes</h2>
+
+            <p>
+                The primary NANO8 instruction set and major architectural
+                specifications are defined. Some lower-level implementation
+                details still need formal definitions before a complete
+                processor implementation can be considered fully specified.
+            </p>
+
+            <h3>Details requiring further specification</h3>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Area</th><th>Details to define</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Instruction encoding</strong></td>
+                            <td>Exact bit positions and behavior of reserved fields.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Registers</strong></td>
+                            <td>Register reset and initialization behavior.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ALU flags</strong></td>
+                            <td>Flag definitions and update behavior.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Branching</strong></td>
+                            <td>Branch condition and target semantics.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Memory</strong></td>
+                            <td>Memory slot width.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bank register</strong></td>
+                            <td>Reset and update behavior.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bank-control port</strong></td>
+                            <td>Reserved port identity and behavior.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Peripheral I/O</strong></td>
+                            <td>Data widths and direction configuration.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Arithmetic</strong></td>
+                            <td>Overflow and wrapping behavior.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>JAL</strong></td>
+                            <td>Return-address conventions.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Program counter</strong></td>
+                            <td>Program-counter update rules.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-box warning-box">
+                <div class="info-box-title">SPECIFICATION STATUS</div>
+                <p>
+                    These are open architectural decisions. Their
+                    behavior should not be assumed until formally
+                    defined in the NANO8 specification.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- 13 SUMMARY -->
+
+        <section class="doc-section" id="architecture-summary"
+                 data-search="architecture summary specifications reference NANO8">
+
+            <div class="section-number">13 / REFERENCE</div>
+            <h2>Architecture summary</h2>
+
+            <p>
+                NANO8 combines eight primary instructions, 64 general-purpose
+                registers, banked memory and bidirectional I/O in a
+                16-bit micro-RISC architecture.
+            </p>
+
+            <div class="table-wrap">
+                <table id="summary-table">
+                    <thead>
+                        <tr><th>Category</th><th>Specification</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Architecture type</td><td>16-bit micro-RISC ISA</td></tr>
+                        <tr><td>Instruction width</td><td>16 bits</td></tr>
+                        <tr><td>Primary instructions</td><td>8</td></tr>
+                        <tr><td>Opcode width</td><td>3 bits</td></tr>
+                        <tr><td>Opcode position</td><td>Bits 15–13</td></tr>
+                        <tr><td>General-purpose registers</td><td>64 (R0–R63)</td></tr>
+                        <tr><td>LDR / STR register range</td><td>R0–R31</td></tr>
+                        <tr><td>Memory banks</td><td>16</td></tr>
+                        <tr><td>Locations per bank</td><td>256</td></tr>
+                        <tr><td>Total memory locations</td><td>4,096</td></tr>
+                        <tr><td>Bank register</td><td>4 bits</td></tr>
+                        <tr><td>Local address width</td><td>8 bits</td></tr>
+                        <tr><td>Combined physical address width</td><td>12 bits</td></tr>
+                        <tr><td>Bidirectional I/O ports</td><td>32 (P0–P31)</td></tr>
+                        <tr><td>Port address width</td><td>5 bits</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;margin-top:15px;">
+                <button class="copy-button" id="copy-summary">
+                    Copy architecture summary
+                </button>
+            </div>
+
+            <h3>Project philosophy</h3>
+
+            <p>
+                NANO8 explores how much computing functionality can be
+                achieved with a deliberately small instruction set.
+                It emphasizes fundamental operations, compact encoding
+                and software-driven computation.
+            </p>
+
+            <div class="info-box">
+                <div class="info-box-title">NANO8</div>
+                <p>
+                    Eight instructions. Sixteen bits. One minimalist architecture.
+                </p>
+            </div>
+
+        </section>
+
+        <div class="page-navigation">
+            <a href="../index.html">
+                <span class="nav-caption">← PREVIOUS</span>
+                <span class="nav-title">NANO8 Homepage</span>
+            </a>
+
+            <a href="getting-started.html" style="text-align:right;">
+                <span class="nav-caption">CONTINUE LEARNING →</span>
+                <span class="nav-title">Getting Started</span>
+            </a>
+        </div>
+
+        <div class="no-search-results" id="no-search-results">
+            No matching documentation sections found.
+        </div>
+
+    </main>
+</div>
+
+<footer>
+    <div class="footer-inner">
+        <div>
+            <div class="footer-logo">NANO8</div>
+            <p class="footer-description">A 16-bit micro-RISC instruction set architecture.</p>
+        </div>
+
+        <div class="footer-links">
+            <a href="../index.html">Home</a>
+            <a href="getting-started.html">Get Started</a>
+            <a href="documentation.html">Documentation</a>
+        </div>
+
+        <p class="footer-description">
+            © <span id="year"></span> NANO8 Project.
+        </p>
+    </div>
+</footer>
+
+<script>
+/* CURRENT YEAR */
+document.getElementById("year").textContent = new Date().getFullYear();
+
+/* SCROLL PROGRESS */
+const progressBar = document.getElementById("scroll-progress-bar");
+
+function updateScrollProgress() {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+    progressBar.style.width = progress + "%";
+}
+
+window.addEventListener("scroll", updateScrollProgress, { passive: true });
+window.addEventListener("resize", updateScrollProgress);
+updateScrollProgress();
+
+/* DESKTOP SIDEBAR */
+const docLayout = document.getElementById("documentation-layout");
+const sidebarToggle = document.getElementById("sidebar-toggle");
+const sidebarToggleIcon = document.getElementById("sidebar-toggle-icon");
+const sidebarReopen = document.getElementById("sidebar-reopen");
+
+const sidebarStates = ["open", "collapsed", "hidden"];
+let sidebarState = "open";
+
+function applySidebarState(state) {
+    if (!sidebarStates.includes(state)) state = "open";
+
+    sidebarState = state;
+
+    docLayout.classList.remove("sidebar-collapsed", "sidebar-hidden");
+
+    if (state === "collapsed") {
+        docLayout.classList.add("sidebar-collapsed");
+        sidebarToggleIcon.textContent = "›";
+        sidebarToggle.title = "Expand sidebar";
+        sidebarToggle.setAttribute("aria-label", "Expand sidebar");
+    } else if (state === "hidden") {
+        docLayout.classList.add("sidebar-hidden");
+        sidebarToggleIcon.textContent = "☰";
+        sidebarToggle.title = "Show sidebar";
+        sidebarToggle.setAttribute("aria-label", "Show sidebar");
+    } else {
+        sidebarToggleIcon.textContent = "‹";
+        sidebarToggle.title = "Collapse sidebar";
+        sidebarToggle.setAttribute("aria-label", "Collapse sidebar");
+    }
+
+    try {
+        localStorage.setItem("nano8-doc-sidebar", state);
+    } catch (error) {}
+}
+
+sidebarToggle.addEventListener("click", () => {
+    const index = sidebarStates.indexOf(sidebarState);
+    applySidebarState(sidebarStates[(index + 1) % sidebarStates.length]);
+});
+
+sidebarReopen.addEventListener("click", () => applySidebarState("open"));
+
+try {
+    const saved = localStorage.getItem("nano8-doc-sidebar");
+    if (sidebarStates.includes(saved)) applySidebarState(saved);
+} catch (error) {}
+
+/* MOBILE NAVIGATION */
+const mobileToggle = document.getElementById("mobile-nav-toggle");
+const mobilePanel = document.getElementById("mobile-nav-panel");
+
+mobileToggle.addEventListener("click", () => {
+    const open = mobilePanel.classList.toggle("open");
+    mobileToggle.classList.toggle("open", open);
+    mobileToggle.setAttribute("aria-expanded", String(open));
+});
+
+/* ACTIVE SECTION */
+const sections = document.querySelectorAll(".doc-section");
+const sidebarLinks = document.querySelectorAll(".sidebar a[href^='#']");
+
+function updateActiveSection() {
+    let current = "";
+    const position = window.scrollY + 160;
+
+    sections.forEach(section => {
+        if (position >= section.offsetTop) current = section.id;
+    });
+
+    sidebarLinks.forEach(link => {
+        link.classList.toggle(
+            "active",
+            link.getAttribute("href") === "#" + current
+        );
+    });
+}
+
+window.addEventListener("scroll", updateActiveSection, { passive: true });
+updateActiveSection();
+
+sidebarLinks.forEach(link => {
+    link.addEventListener("click", () => {
+        if (window.innerWidth <= 760) {
+            mobilePanel.classList.remove("open");
+            mobileToggle.classList.remove("open");
+            mobileToggle.setAttribute("aria-expanded", "false");
+        }
+    });
+});
+
+/* ARCHITECTURE EXPLORER */
+const architectureData = {
+    isa: {
+        title: "Instruction set",
+        description: "NANO8 defines exactly eight primary instructions. Each instruction is identified by a unique 3-bit opcode, occupying bits 15–13 of the 16-bit instruction word."
+    },
+    registers: {
+        title: "General-purpose registers",
+        description: "NANO8 provides 64 general-purpose registers, R0 through R63. LDR and STR use the restricted R0–R31 range, while the other instructions use 6-bit register identifiers."
+    },
+    memory: {
+        title: "Banked memory",
+        description: "NANO8 organizes 4,096 memory locations into 16 banks of 256 locations. A 4-bit Bank Register selects a bank, while LDR and STR use an 8-bit local address."
+    },
+    io: {
+        title: "Input / Output",
+        description: "NANO8 provides 32 bidirectional ports, P0 through P31. INP reads from a port, while OUT writes register data to a port."
+    }
+};
+
+const architectureButtons = document.querySelectorAll(".architecture-option");
+const architectureDisplay = document.getElementById("architecture-display");
+
+architectureButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        architectureButtons.forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+
+        const data = architectureData[button.dataset.component];
+
+        architectureDisplay.innerHTML = `
+            <div class="display-label">Selected component</div>
+            <div class="display-title">${data.title}</div>
+            <div class="display-description">${data.description}</div>
+        `;
+    });
+});
+
+/* OPCODE DATA */
+const instructions = [
+    {
+        binary: "000",
+        hex: "0x0",
+        mnemonic: "LDR Rd, addr",
+        name: "Load Register",
+        category: "DATA TRANSFER",
+        description: "Loads data from a memory location into a destination register. LDR is restricted to registers R0–R31 and uses an 8-bit local memory address.",
+        fields: ["Opcode: 3 bits", "Register: 5 bits", "Address: 8 bits"],
+        allocation: "3 + 5 + 8 = 16 bits"
+    },
+    {
+        binary: "001",
+        hex: "0x1",
+        mnemonic: "STR Rs, addr",
+        name: "Store Register",
+        category: "DATA TRANSFER",
+        description: "Stores source-register data into a memory location. STR is restricted to registers R0–R31 and uses an 8-bit local memory address.",
+        fields: ["Opcode: 3 bits", "Register: 5 bits", "Address: 8 bits"],
+        allocation: "3 + 5 + 8 = 16 bits"
+    },
+    {
+        binary: "010",
+        hex: "0x2",
+        mnemonic: "MOV Rd, Rs",
+        name: "Move Register",
+        category: "DATA TRANSFER",
+        description: "Copies data from a source general-purpose register to a destination general-purpose register.",
+        fields: ["Opcode: 3 bits", "Destination: 6 bits", "Source: 6 bits", "Remaining: 1 bit"],
+        allocation: "3 + 6 + 6 + 1 = 16 bits"
+    },
+    {
+        binary: "011",
+        hex: "0x3",
+        mnemonic: "ADD Rd, Rs",
+        name: "Add Registers",
+        category: "ARITHMETIC",
+        description: "Adds the source register to the destination register. The supplied architecture description also specifies ALU flag updates; exact flag behavior remains to be formally defined.",
+        fields: ["Opcode: 3 bits", "Destination: 6 bits", "Source: 6 bits", "Remaining: 1 bit"],
+        allocation: "3 + 6 + 6 + 1 = 16 bits"
+    },
+    {
+        binary: "100",
+        hex: "0x4",
+        mnemonic: "INP Rd, P_addr",
+        name: "Input Port",
+        category: "INPUT / OUTPUT",
+        description: "Reads data from a selected bidirectional I/O port into a destination general-purpose register.",
+        fields: ["Opcode: 3 bits", "Register: 6 bits", "Port address: 5 bits", "Remaining: 2 bits"],
+        allocation: "3 + 6 + 5 + 2 = 16 bits"
+    },
+    {
+        binary: "101",
+        hex: "0x5",
+        mnemonic: "OUT P_addr, Rs",
+        name: "Output Port",
+        category: "INPUT / OUTPUT",
+        description: "Writes data from a source general-purpose register to a selected bidirectional I/O port.",
+        fields: ["Opcode: 3 bits", "Register: 6 bits", "Port address: 5 bits", "Remaining: 2 bits"],
+        allocation: "3 + 6 + 5 + 2 = 16 bits"
+    },
+    {
+        binary: "110",
+        hex: "0x6",
+        mnemonic: "JZ Rc, Rt",
+        name: "Jump if Zero",
+        category: "CONTROL FLOW",
+        description: "Performs a conditional jump when the condition register is zero. The exact branch target semantics and program-counter behavior still require formal definition.",
+        fields: ["Opcode: 3 bits", "Condition register: 6 bits", "Target register: 6 bits", "Remaining: 1 bit"],
+        allocation: "3 + 6 + 6 + 1 = 16 bits"
+    },
+    {
+        binary: "111",
+        hex: "0x7",
+        mnemonic: "JAL Rd, Rt",
+        name: "Jump and Link",
+        category: "CONTROL FLOW",
+        description: "Saves the return address and jumps to an address held in a register. The exact return-address convention and program-counter behavior remain to be formally specified.",
+        fields: ["Opcode: 3 bits", "Destination: 6 bits", "Target: 6 bits", "Remaining: 1 bit"],
+        allocation: "3 + 6 + 6 + 1 = 16 bits"
+    }
+];
+
+const opcodeGrid = document.getElementById("opcode-grid");
+const opcodeDisplay = document.getElementById("opcode-display");
+
+function showOpcode(index) {
+    const instruction = instructions[index];
+
+    opcodeGrid.querySelectorAll(".opcode-option").forEach((button, i) => {
+        button.classList.toggle("active", i === index);
+    });
+
+    opcodeDisplay.innerHTML = `
+        <div class="display-label">Selected instruction · ${instruction.binary}</div>
+        <div class="opcode-detail-top">
+            <div class="opcode-mnemonic">${instruction.mnemonic}</div>
+            <span class="opcode-hex">${instruction.hex}</span>
+        </div>
+        <div class="opcode-category">${instruction.category}</div>
+        <div class="display-title" style="font-size:14px;margin-top:13px;">
+            ${instruction.name}
+        </div>
+        <div class="display-description">${instruction.description}</div>
+        <div class="opcode-fields">
+            ${instruction.fields.map(field => `<span class="field-chip">${field}</span>`).join("")}
+        </div>
+        <div class="interactive-note">
+            Field allocation: ${instruction.allocation}
+        </div>
+    `;
+}
+
+instructions.forEach((instruction, index) => {
+    const button = document.createElement("button");
+    button.className = "opcode-option";
+    button.dataset.opcode = instruction.binary;
+    button.innerHTML = `${instruction.binary}<small>${instruction.mnemonic.split(" ")[0]}</small>`;
+    button.addEventListener("click", () => showOpcode(index));
+    opcodeGrid.appendChild(button);
+});
+
+showOpcode(0);
+
+/* REGISTER EXPLORER */
+const registerGrid = document.getElementById("register-grid");
+const registerDetail = document.getElementById("register-detail");
+
+let selectedRegister = 0;
+let registerFilter = "all";
+
+function updateRegisterDetail() {
+    const allowed = selectedRegister <= 31;
+
+    registerDetail.innerHTML = `
+        <strong>R${selectedRegister}</strong>
+        <p>
+            Register ${selectedRegister}.
+            ${allowed
+                ? "Included in the stated LDR / STR register range."
+                : "Outside the stated LDR / STR register range. It remains part of the 64-register collection."}
+        </p>
+    `;
+}
+
+function renderRegisters() {
+    registerGrid.innerHTML = "";
+
+    for (let i = 0; i < 64; i++) {
+        const allowed = i <= 31;
+        const button = document.createElement("button");
+
+        button.className = "register-cell";
+        if (!allowed) button.classList.add("restricted");
+        if (i === selectedRegister) button.classList.add("active");
+
+        button.textContent = "R" + i;
+        button.style.display =
+            registerFilter === "all" ||
+            (registerFilter === "ldr" && allowed) ||
+            (registerFilter === "other" && !allowed)
+                ? ""
+                : "none";
+
+        button.setAttribute("aria-label", "Select register R" + i);
+
+        button.addEventListener("click", () => {
+            selectedRegister = i;
+            renderRegisters();
+            updateRegisterDetail();
+        });
+
+        registerGrid.appendChild(button);
+    }
+}
+
+document.querySelectorAll("[data-register-filter]").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll("[data-register-filter]").forEach(item =>
+            item.classList.remove("active")
+        );
+
+        button.classList.add("active");
+        registerFilter = button.dataset.registerFilter;
+        renderRegisters();
+    });
+});
+
+renderRegisters();
+updateRegisterDetail();
+
+/* MEMORY BANK EXPLORER */
+const memoryGrid = document.getElementById("memory-grid");
+const selectedBankNumber = document.getElementById("selected-bank-number");
+const selectedBankTitle = document.getElementById("selected-bank-title");
+const selectedBankDescription = document.getElementById("selected-bank-description");
+
+let selectedBank = 0;
+
+function renderMemoryBanks() {
+    memoryGrid.innerHTML = "";
+
+    for (let i = 0; i < 16; i++) {
+        const button = document.createElement("button");
+        button.className = "memory-bank";
+        button.textContent = "Bank " + i;
+
+        if (i === selectedBank) button.classList.add("active");
+
+        button.addEventListener("click", () => {
+            selectedBank = i;
+            renderMemoryBanks();
+
+            const start = i * 256;
+            const end = start + 255;
+            const binary = i.toString(2).padStart(4, "0");
+
+            selectedBankNumber.textContent = i;
+            selectedBankTitle.textContent = "Bank " + i;
+            selectedBankDescription.textContent =
+                "BR = " + binary +
+                ". This bank contains 256 locations, with physical address range " +
+                start + "–" + end + ".";
+        });
+
+        memoryGrid.appendChild(button);
+    }
+}
+
+renderMemoryBanks();
+
+/* IO PORT EXPLORER */
+const ioGrid = document.getElementById("io-grid");
+const selectedPortTitle = document.getElementById("selected-port-title");
+const selectedPortDescription = document.getElementById("selected-port-description");
+
+let selectedPort = 0;
+
+function renderPorts() {
+    ioGrid.innerHTML = "";
+
+    for (let i = 0; i < 32; i++) {
+        const button = document.createElement("button");
+        button.className = "io-port";
+        button.textContent = "P" + i;
+
+        if (i === selectedPort) button.classList.add("active");
+
+        button.addEventListener("click", () => {
+            selectedPort = i;
+            renderPorts();
+
+            selectedPortTitle.textContent = "P" + i;
+            selectedPortDescription.textContent =
+                "P" + i + " is one of the 32 bidirectional I/O ports in NANO8. " +
+                "It supports input and output functionality through the architecture's I/O interface.";
+        });
+
+        ioGrid.appendChild(button);
+    }
+}
+
+renderPorts();
+
+/* INSTRUCTION FORMAT EXPLORER */
+const formatData = {
+    LDR: [
+        ["Opcode", 3, "opcode"],
+        ["Register", 5, "register"],
+        ["Address", 8, "address"]
+    ],
+    STR: [
+        ["Opcode", 3, "opcode"],
+        ["Register", 5, "register"],
+        ["Address", 8, "address"]
+    ],
+    MOV: [
+        ["Opcode", 3, "opcode"],
+        ["Destination", 6, "register"],
+        ["Source", 6, "register"],
+        ["Remaining", 1, "remaining"]
+    ],
+    ADD: [
+        ["Opcode", 3, "opcode"],
+        ["Destination", 6, "register"],
+        ["Source", 6, "register"],
+        ["Remaining", 1, "remaining"]
+    ],
+    INP: [
+        ["Opcode", 3, "opcode"],
+        ["Register", 6, "register"],
+        ["Port", 5, "address"],
+        ["Remaining", 2, "remaining"]
+    ],
+    OUT: [
+        ["Opcode", 3, "opcode"],
+        ["Register", 6, "register"],
+        ["Port", 5, "address"],
+        ["Remaining", 2, "remaining"]
+    ],
+    JZ: [
+        ["Opcode", 3, "opcode"],
+        ["Condition", 6, "register"],
+        ["Target", 6, "register"],
+        ["Remaining", 1, "remaining"]
+    ],
+    JAL: [
+        ["Opcode", 3, "opcode"],
+        ["Destination", 6, "register"],
+        ["Target", 6, "register"],
+        ["Remaining", 1, "remaining"]
+    ]
+};
+
+const formatTrack = document.getElementById("format-track");
+const formatTitle = document.getElementById("format-title");
+const formatDescription = document.getElementById("format-description");
+
+function renderFormat(name) {
+    const fields = formatData[name];
+    formatTrack.innerHTML = "";
+
+    fields.forEach(([label, width, type]) => {
+        const segment = document.createElement("div");
+        segment.className = "bit-field bit-" + type;
+        segment.style.flex = width;
+        segment.innerHTML = `${label}<br>${width} bit${width > 1 ? "s" : ""}`;
+        segment.title = label + ": " + width + " bits";
+        formatTrack.appendChild(segment);
+    });
+
+    formatTitle.textContent = name + " — 16-bit allocation";
+    formatDescription.textContent =
+        fields.map(field => field[1] + " " + field[0].toLowerCase() + " bit(s)").join(" + ") +
+        " = 16 bits.";
+}
+
+document.querySelectorAll("[data-format]").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll("[data-format]").forEach(item =>
+            item.classList.remove("active")
+        );
+
+        button.classList.add("active");
+        renderFormat(button.dataset.format);
+    });
+});
+
+renderFormat("LDR");
+
+/* DOCUMENTATION SEARCH */
+const searchInput = document.getElementById("doc-search");
+const searchResults = document.getElementById("search-results");
+const noSearchResults = document.getElementById("no-search-results");
+const searchableSections = [...document.querySelectorAll(".doc-section")];
+
+function performSearch(query) {
+    searchResults.innerHTML = "";
+
+    if (!query.trim()) {
+        searchResults.classList.remove("show");
+        noSearchResults.style.display = "none";
+        return;
+    }
+
+    const normalized = query.toLowerCase().trim();
+
+    const matches = searchableSections.filter(section => {
+        const content = (
+            section.innerText + " " + (section.dataset.search || "")
+        ).toLowerCase();
+
+        return content.includes(normalized);
+    });
+
+    matches.forEach(section => {
+        const button = document.createElement("button");
+        button.className = "search-result";
+
+        const heading = section.querySelector("h2")?.innerText || "Documentation";
+        const number = section.querySelector(".section-number")?.innerText || "";
+
+        const title = document.createElement("span");
+        title.textContent = heading;
+
+        const label = document.createElement("small");
+        label.textContent = number;
+
+        button.append(title, label);
+
+        button.addEventListener("click", () => {
+            section.scrollIntoView({ behavior: "smooth", block: "start" });
+            searchInput.value = "";
+            searchResults.classList.remove("show");
+            noSearchResults.style.display = "none";
+        });
+
+        searchResults.appendChild(button);
+    });
+
+    if (!matches.length) {
+        const empty = document.createElement("div");
+        empty.className = "search-empty";
+        empty.textContent = "No matching sections found.";
+        searchResults.appendChild(empty);
+    }
+
+    searchResults.classList.add("show");
+    noSearchResults.style.display = matches.length ? "none" : "block";
+}
+
+searchInput.addEventListener("input", () => performSearch(searchInput.value));
+
+searchInput.addEventListener("focus", () => {
+    if (searchInput.value.trim()) performSearch(searchInput.value);
+});
+
+document.addEventListener("click", event => {
+    if (!event.target.closest(".search-panel")) {
+        searchResults.classList.remove("show");
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchInput.focus();
+    }
+
+    if (event.key === "Escape") {
+        searchInput.value = "";
+        searchResults.classList.remove("show");
+        noSearchResults.style.display = "none";
+        searchInput.blur();
+    }
+});
+
+/* COPY FUNCTIONS */
+async function copyText(text, button) {
+    const original = button.textContent;
+
+    try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = "Copied!";
+        button.classList.add("copied");
+    } catch (error) {
+        button.textContent = "Copy unavailable";
+    }
+
+    setTimeout(() => {
+        button.textContent = original;
+        button.classList.remove("copied");
+    }, 1600);
+}
+
+document.querySelectorAll("[data-copy]").forEach(button => {
+    button.addEventListener("click", () => {
+        copyText(button.dataset.copy, button);
+    });
+});
+
+document.getElementById("copy-summary").addEventListener("click", () => {
+    const rows = [
+        "Architecture type: 16-bit micro-RISC ISA",
+        "Instruction width: 16 bits",
+        "Primary instructions: 8",
+        "Opcode width: 3 bits",
+        "Opcode position: Bits 15–13",
+        "General-purpose registers: 64 (R0–R63)",
+        "LDR / STR register range: R0–R31",
+        "Memory banks: 16",
+        "Locations per bank: 256",
+        "Total memory locations: 4096",
+        "Bank register: 4 bits",
+        "Local address width: 8 bits",
+        "Combined physical address width: 12 bits",
+        "Bidirectional I/O ports: 32 (P0–P31)",
+        "Port address width: 5 bits"
+    ];
+
+    copyText(
+        "NANO8 Architecture Summary\n" + rows.join("\n"),
+        document.getElementById("copy-summary")
+    );
+});
+
+/* RESPONSIVE NAVIGATION */
+window.addEventListener("resize", () => {
+    if (window.innerWidth > 760) {
+        mobilePanel.classList.remove("open");
+        mobileToggle.classList.remove("open");
+        mobileToggle.setAttribute("aria-expanded", "false");
+    }
+});
+</script>
+
+</body>
+</html>
