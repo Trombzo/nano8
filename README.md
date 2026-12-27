@@ -1,6 +1,6 @@
-# ⚡ nano8 — 8-Instruction RISC Architecture
+# ⚡ NANO8 — 8-Instruction RISC Architecture
 
-**nano8** is a minimalist, 16-bit micro-RISC instruction set architecture (ISA) designed for custom CPU development, FPGA experimentation, and educational processor design.
+**NANO8** is a minimalist, 16-bit micro-RISC instruction set architecture (ISA) designed for custom CPU development, FPGA experimentation, and educational processor design.
 
 It uses exactly **8 instructions**, encoded with a **3-bit opcode**, and provides **64 general-purpose registers**, bidirectional I/O, and banked memory.
 
